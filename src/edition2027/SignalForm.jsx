@@ -6,9 +6,9 @@ import { GOAL, SIGNALS_PER_STAR } from './config'
 import '../styles/AddKmModal.css'
 
 const CHOICES = [
-  { value: 'or', titre: 'Le Signal de Saint-André', texte: "J'ai trouvé la boîte et son code." },
+  { value: 'or', titre: 'Le Signal de Saint-André', texte: "Je suis monté là où Dom s'entraînait." },
   { value: 'bleu', titre: 'Mon Signal, ailleurs', texte: 'Une colline, un col, un phare, une tour…' },
-  { value: 'mot', titre: 'Je ne peux pas monter', texte: "J'allume une lumière avec un mot, ou quelques kilomètres." },
+  { value: 'mot', titre: 'Je ne peux pas monter', texte: "J'allume une lumière avec un mot." },
 ]
 
 export default function SignalForm({ signals, litCount, dedications, onClose, onAdd, onDonate }) {
@@ -45,10 +45,9 @@ export default function SignalForm({ signals, litCount, dedications, onClose, on
       setError({ id: 'sf-type', text: 'Choisissez une des trois réponses.' })
       return document.querySelector('.signal-choice input')?.focus()
     }
-    if (type === 'or' && !f.code.trim()) return fail('sf-code', 'Entrez le code écrit sur la boîte.')
     if (type === 'bleu' && !f.lieu.trim()) return fail('sf-lieu', 'Donnez le nom de votre Signal, par exemple « Mont Verdun ».')
     if (dedicated && !f.dedie.trim()) return fail('sf-dedie', 'Entrez le prénom de la personne.')
-    if (type === 'mot' && !f.message.trim() && km <= 0) return fail('sf-message', 'Écrivez un petit mot, ou ajoutez une distance.')
+    if (type === 'mot' && !f.message.trim()) return fail('sf-message', 'Écrivez un petit mot.')
     const entry = {
       id: `apercu-${Date.now()}`,
       prenom: f.prenom.trim() || 'Anonyme',
@@ -106,7 +105,6 @@ export default function SignalForm({ signals, litCount, dedications, onClose, on
                   ))}
                 </fieldset>
 
-                {type === 'or' && <Field error={errorAt('sf-code')} id="sf-code" name="code" label="Le code de la boîte" need {...invalid('sf-code')} autoComplete="off" />}
                 {type === 'bleu' && <Field error={errorAt('sf-lieu')} id="sf-lieu" name="lieu" label="Le nom de votre Signal" need {...invalid('sf-lieu')} maxLength={60} />}
 
                   <div className="gift">
@@ -124,14 +122,14 @@ export default function SignalForm({ signals, litCount, dedications, onClose, on
                     )}
                   </div>
 
-                <div className="addkm-km-row">
+                {type !== 'mot' && <div className="addkm-km-row">
                   <Field id="sf-km" name="km" label="Distance en km" type="number" min="0" step="0.1" />
                   <Field id="sf-denivele" name="denivele" label="Dénivelé en mètres" type="number" min="0" step="10" />
-                </div>
+                </div>}
                 <Field id="sf-prenom" name="prenom" label="Prénom" autoComplete="given-name" maxLength={30} />
                 <div className="addkm-field">
-                  <label className="addkm-label" htmlFor="sf-message">{gift ? 'Votre texte pour cette personne' : 'Un mot pour Dominique'} <span className="addkm-optional">optionnel</span></label>
-                  <textarea id="sf-message" name="message" className="addkm-input addkm-textarea" rows={gift ? 5 : 3} maxLength={gift ? 800 : 280} {...invalid('sf-message')} />
+                  <label className="addkm-label" htmlFor="sf-message">{gift ? 'Votre texte pour cette personne' : 'Un mot pour Dominique ou sa famille'} <span className="addkm-optional">{type === 'mot' ? 'obligatoire' : 'optionnel'}</span></label>
+                  <textarea id="sf-message" name="message" required={type === 'mot'} className="addkm-input addkm-textarea" rows={gift ? 5 : 3} maxLength={gift ? 800 : 280} {...invalid('sf-message')} />
                   {errorAt('sf-message')}
                 </div>
                 <div className="addkm-field">

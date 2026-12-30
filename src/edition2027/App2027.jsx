@@ -382,7 +382,7 @@ function Routes() {
   }, [])
   return (
     <>
-      <p>Trois sorties de Dom. Au sommet, une boîte, des pins et le code.</p>
+      <p>Trois sorties de Dom. Au sommet, une boîte avec des pins à emporter.</p>
       <ul className="routes" role="list">
         {ROUTES.map((r) => (
           <li key={r.date}>
