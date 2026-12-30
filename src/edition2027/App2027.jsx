@@ -60,6 +60,7 @@ export default function App2027() {
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu').focus() }}>Aller au contenu</a>
+      <aside className="dev-band" aria-label="Site en préparation"><strong>Version 2027 en cours de développement.</strong> Les chiffres et les messages sont inventés.</aside>
       <SiteHeader>
         <nav className="editions" aria-label="Éditions">
           <a href={EDITION_2026}>Revoir l'édition 2026</a>
@@ -125,7 +126,7 @@ export default function App2027() {
       </footer>
 
       <aside aria-label="Réglages de l'aperçu"><details className="demo">
-        <summary>Démo : chiffres inventés</summary>
+        <summary>Réglages de la démo</summary>
         <label>Moment{' '}
           <select value={phase} onChange={(e) => setPhase(e.target.value)}>
             <option value="avant">Avant mai</option>

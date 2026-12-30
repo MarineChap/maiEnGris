@@ -235,7 +235,14 @@ h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
 #root .site-header__link { color: var(--color-sky); }
 
 /* Réglages, seulement dans l'aperçu */
-.demo { position: fixed; left: 12px; top: 64px; z-index: 260; max-width: 300px; padding: 6px 12px; border-radius: 8px; border: 2px solid #b26a00; background: #fff6e0; color: #4d3200; font-size: var(--t4); }
+/* Bandeau de la version en préparation : à retirer avec les réglages avant de publier */
+.dev-band { background: #fff6e0; color: #4d3200; border-bottom: 2px solid #b26a00; font-size: var(--t4); line-height: 1.4; text-align: center; padding: 7px 16px; }
+@media (min-width: 821px) {
+  :root { --band: 36px; --bar: 92px; }
+  .dev-band { position: sticky; top: 0; z-index: 201; box-sizing: border-box; height: var(--band); padding-block: 0; line-height: 34px; white-space: nowrap; overflow: hidden; }
+  #root .site-header { top: var(--band); }
+}
+.demo { position: fixed; left: 290px; top: 45px; z-index: 260; max-width: 300px; padding: 6px 12px; border-radius: 8px; border: 2px solid #b26a00; background: #fff6e0; color: #4d3200; font-size: var(--t4); }
 .demo summary { cursor: pointer; font-weight: 700; }
 .demo label { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .demo input { width: 110px; }
