@@ -1,0 +1,10 @@
+/* Photo d'un message, et sa version agrandie */
+.photo-btn { position: relative; flex: none; display: block; padding: 0; border: 0; border-radius: 8px; background: none; cursor: zoom-in; }
+.photo-btn img { display: block; transition: opacity 0.15s; }
+.photo-btn:hover img { opacity: 0.8; }
+.photo-btn:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; }
+.addkm-modal.photo-view { width: fit-content; max-width: min(1000px, 94vw); padding: 0; color: var(--color-navy); }
+.photo-view > img { display: block; max-width: 100%; max-height: 72dvh; min-width: min(300px, 94vw); object-fit: contain; margin: 0 auto; background: #0b1230; }
+.photo-view__text { padding: 14px 20px 18px; }
+.photo-view h2 { font-size: 1.4rem; }
+.photo-view .addkm-close { background: #fff; color: var(--color-navy); border-radius: 50%; }

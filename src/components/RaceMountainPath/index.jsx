@@ -8,7 +8,7 @@ import RecentWalks from './RecentWalks'
 import RaceList from './RaceList'
 import '../../styles/RaceMountainPath.css'
 
-export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contributions, contributionsCount, finalPeakKm, totalDonations, onDonate, onAddKm, onSeeAll }) {
+export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contributions, contributionsCount, finalPeakKm, totalDonations, onDonate, onAddKm, onSeeAll, closedCount }) {
   const [selectedRace, setSelectedRace] = useState(null)
   const [celebratingId, setCelebratingId] = useState(null)
   const prevKmRef = useRef(baseKm)
@@ -47,6 +47,7 @@ export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contr
         nextRace={nextRace}
         onDonate={onDonate}
         onAddKm={onAddKm}
+        closedCount={closedCount}
       />
 
       <h2 className="sr-only">Le parcours</h2>

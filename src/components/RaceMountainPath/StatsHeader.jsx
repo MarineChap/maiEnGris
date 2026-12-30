@@ -29,7 +29,7 @@ function parseDonationAmount(str) {
   return isNaN(num) ? null : num
 }
 
-export default function StatsHeader({ currentKm, finalPeakKm, totalDonations, onDonate, onAddKm }) {
+export default function StatsHeader({ currentKm, finalPeakKm, totalDonations, onDonate, onAddKm, closedCount }) {
   const sentinelRef = useRef(null)
   const [stuck, setStuck] = useState(false)
   const progress = Math.min(currentKm / finalPeakKm, 1)
@@ -64,12 +64,19 @@ export default function StatsHeader({ currentKm, finalPeakKm, totalDonations, on
       <div className={`stats-header${stuck ? ' stats-header--stuck' : ''}`}>
 
         <div className="stats-block stats-block--left">
+          {closedCount ? (
+            <>
+              <span className="stats-km__label">Participations</span>
+              <span className="stats-km__value">{closedCount}</span>
+            </>
+          ) : <>
           <a className="stats-action__btn stats-action__btn--donate" href={onDonate} target="_blank" rel="noopener noreferrer">
             Faire un don →
           </a>
           <button type="button" className="stats-action__btn stats-action__btn--km" onClick={handleAddKm}>
             Ajouter mes km →
           </button>
+          </>}
         </div>
 
         <div className="stats-block stats-block--center">

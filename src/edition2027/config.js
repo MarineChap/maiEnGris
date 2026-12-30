@@ -46,7 +46,7 @@ for (let i = 0; i < 80; i++) {
 // Tant qu'une liste est vide, l'aperçu montre des emplacements libres.
 export const SOUTIENS = [
   { titre: 'Les communes', liste: [], libre: 'Votre commune', places: 3 },
-  { titre: 'Les sponsors', liste: [], libre: 'Votre entreprise', places: 3 },
+  { titre: 'Les partenaires', liste: [], libre: 'Votre entreprise', places: 3 },
 ]
 
 // Objectif de la collecte 2027, en euros

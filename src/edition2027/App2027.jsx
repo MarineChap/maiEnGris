@@ -10,7 +10,7 @@ import { LIGHTING } from './sky'
 import GiftSheet from './GiftSheet'
 import StarDialog from './StarDialog'
 import SignalForm, { SignalStar } from './SignalForm'
-import Edition2026 from './Edition2026'
+import { PhotoButton, PhotoView } from './Photo'
 import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR, SIGNAUX, litBy, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
 
 const nf = (n) => Math.round(n).toLocaleString('fr-FR')
@@ -29,16 +29,6 @@ export default function App2027() {
   const [added, setAdded] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [race, setRace] = useState(null)
-  const [page, setPage] = useState(window.location.hash)
-
-  useEffect(() => {
-    const onHash = () => {
-      setPage(window.location.hash)
-      if (['', '#2026'].includes(window.location.hash)) window.scrollTo(0, 0)
-    }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
 
   const demoSignals = phase === 'avant' ? 0 : phase === 'apres' ? GOAL : demo
   const signals = phase !== 'pendant' ? demoSignals : demo + added.length
@@ -62,14 +52,16 @@ export default function App2027() {
 
   const raised = demoSignals * 27 // inventé pour l'aperçu, ne dépend pas des Signaux ajoutés
   const shared = [...added].reverse().concat(EXEMPLES).filter((m) => m.message || m.photo)
-  const archive = page === '#2026'
 
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu').focus() }}>Aller au contenu</a>
-      <SiteHeader />
+      <SiteHeader>
+        <nav className="editions" aria-label="Éditions">
+          <a href="/apercu-2026.html">Revoir l'édition 2026</a>
+        </nav>
+      </SiteHeader>
 
-      {archive ? <Edition2026 races={RACES} onSelect={setRace} onPhoto={(m) => setPhoto({ m, back: null })} /> : (
         <main id="contenu" tabIndex={-1}>
           <Hero raised={phase === 'avant' ? null : raised} done={phase === 'apres'} />
 
@@ -120,12 +112,11 @@ export default function App2027() {
             </div>
           </section>
         </main>
-      )}
 
       <footer className="site-footer">
         <p className="site-footer__main">Les dons vont directement à l'association Des Étoiles Dans La Mer - Vaincre Le Glioblastome.</p>
         <p className="site-footer__note">
-          <a href="#2026">Édition 2026</a> · <a href="mailto:marine@surlestracesdedom.fr">Devenir partenaire</a> · <a href="mailto:marine@surlestracesdedom.fr">Nous écrire</a> · <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/apercu-2026.html">Édition 2026</a> · <a href="mailto:marine@surlestracesdedom.fr">Devenir partenaire</a> · <a href="mailto:marine@surlestracesdedom.fr">Nous écrire</a> · <a href="/mentions-legales.html">Mentions légales</a>
         </p>
       </footer>
 
@@ -178,7 +169,7 @@ export default function App2027() {
       {star?.photo && <GiftSheet star={star} gifts={gifts} onNavigate={setStar} onClose={() => setStar(null)} />}
       {star && !star.photo && <StarDialog star={star} signals={signals} onClose={() => setStar(null)} />}
       <AnimatePresence>
-        {race && <MilestoneModal key="race-modal" race={race} note={archive ? null : noteFor(race)} races={archive ? RACES : LIGHTING.slice(0, litCount)} onNavigate={setRace} onClose={() => setRace(null)} />}
+        {race && <MilestoneModal key="race-modal" race={race} note={noteFor(race)} races={LIGHTING.slice(0, litCount)} onNavigate={setRace} onClose={() => setRace(null)} />}
       </AnimatePresence>
     </MotionConfig>
   )
@@ -193,15 +184,6 @@ function Gauge({ value }) {
 function toChallenge(e) {
   e.preventDefault()
   document.getElementById('defi').scrollIntoView()
-}
-
-function PhotoButton({ m, onClick }) {
-  return (
-    <button type="button" className="photo-btn" onClick={onClick}>
-      <span className="sr-only">Agrandir la photo de {m.prenom} : </span>
-      <img src={m.photo} alt={m.photoAlt || 'sans description'} />
-    </button>
-  )
 }
 
 /** Derniers messages. Ceux qui ne tiennent pas en entier sont cachés, aussi pour le clavier. */
@@ -232,24 +214,6 @@ function Latest({ messages, onPhoto }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-function PhotoView({ m, onClose }) {
-  return (
-    <Dialog labelledBy="photo-title" onClose={onClose}>
-      <div className="addkm-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="addkm-modal photo-view">
-          <button type="button" className="addkm-close" onClick={onClose} aria-label="Fermer">×</button>
-          <img src={m.photo} alt={m.photoAlt || 'Photo sans description'} />
-          <div className="photo-view__text">
-            <h2 id="photo-title" tabIndex={-1} data-dialog-focus>{m.prenom}{m.dedie && `, pour ${m.dedie}`}</h2>
-            {m.lieu && <p>{m.lieu}</p>}
-            {m.message && <p>{m.message}</p>}
-          </div>
-        </div>
-      </div>
-    </Dialog>
   )
 }
 
@@ -327,10 +291,7 @@ function Hero({ raised, done }) {
             <p className="cause__tax">Un don de <strong>100 €</strong> vous revient à <strong>34 €</strong> après impôt.</p>
             <p><a href={ASSOCIATION_URL}>Découvrir l'association et la maladie</a></p>
             <div className="impact">
-              <div className="impact__head">
-                <h2>En 2026, grâce à vous</h2>
-                <a className="impact__open" href="#2026">Revoir l'édition 2026 →</a>
-              </div>
+              <h2>En 2026, grâce à vous</h2>
               <ul role="list">
                 <li><strong>{nf(BILAN_2026.dons)} €</strong> réunis ensemble</li>
                 <li><strong>{nf(BILAN_2026.km)} km</strong> pour Dom</li>

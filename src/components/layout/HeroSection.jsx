@@ -1,7 +1,7 @@
 import '../../styles/layout.css'
 import { DONATION_URL } from '../../data/races'
 
-export default function HeroSection() {
+export default function HeroSection({ closed }) {
   return (
     <section className="hero-wrapper">
 
@@ -64,14 +64,14 @@ export default function HeroSection() {
               </ul>
             </div>
 
-            <a
+            {!closed && <a
               href={DONATION_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="hero-assoc__donate-mobile"
             >
               Faire un don →
-            </a>
+            </a>}
           </div>
         </div>
 

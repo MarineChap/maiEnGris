@@ -1,7 +1,7 @@
 import '../../styles/layout.css'
 import { ASSOCIATION_URL } from '../../data/races'
 
-export default function SiteHeader() {
+export default function SiteHeader({ children }) {
   return (
     <header className="site-header">
       <div className="site-header__brand">
@@ -10,6 +10,7 @@ export default function SiteHeader() {
           En souvenir de<br className="site-header__tagline-br" /> Dominique Chaput
         </span>
       </div>
+      {children}
       <div className="site-header__right">
         <span className="site-header__blurb">Défi sportif au profit de</span>
         <a
