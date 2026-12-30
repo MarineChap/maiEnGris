@@ -13,7 +13,8 @@ export default function RaceList({ races, onSelect }) {
 
   return (
     <section className="race-list" aria-labelledby="race-list-title">
-      <h2 id="race-list-title" className="race-list__title">Toutes ses courses</h2>
+      <details className="race-list__all">
+      <summary><h2 id="race-list-title" className="race-list__title">Toutes ses courses en liste</h2></summary>
       <p className="race-list__intro">
         Ouvrez une course pour lire son histoire, puis sa fiche pour voir les photos, la carte et les entraînements.
       </p>
@@ -46,6 +47,7 @@ export default function RaceList({ races, onSelect }) {
           </section>
         ))}
       </div>
+      </details>
     </section>
   )
 }

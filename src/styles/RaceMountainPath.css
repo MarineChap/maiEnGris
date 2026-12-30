@@ -44,12 +44,13 @@
   transition: opacity 0.15s ease;
 }
 
-.milestone-g:hover .milestone-label {
+.milestone-g:hover .milestone-label,
+.milestone-g.is-focused .milestone-label {
   opacity: 1;
   visibility: visible;
 }
 
-.labels-off .milestone-g:hover .milestone-label {
+.labels-off .milestone-g .milestone-label {
   opacity: 0;
   visibility: hidden;
 }
@@ -84,3 +85,23 @@
   top: -7px;
   left: -7px;
 }
+
+/* ─── Étoiles au clavier ─────────────────────────────────────── */
+.milestone-g:focus { outline: none; }
+.milestone-ring { display: none; }
+.milestone-g:focus-visible .milestone-ring { display: inline; }
+
+.star-help {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.star-help.is-visible { opacity: 1; }

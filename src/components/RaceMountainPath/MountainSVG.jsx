@@ -46,12 +46,44 @@ export default function MountainSVG({
 
   const progress = Math.min(currentKm / finalPeakKm, 1)
 
+  // Clavier : Tab arrive sur une seule étoile, les flèches passent de l'une à l'autre
+  const [currentId, setCurrentId] = useState(races[0]?.id)
+  const [focusedId, setFocusedId] = useState(null)
+
+  function handleStarKey(e, race) {
+    const i = races.indexOf(race)
+    const target = {
+      ArrowRight: races[i + 1],
+      ArrowUp: races[i + 1],
+      ArrowLeft: races[i - 1],
+      ArrowDown: races[i - 1],
+      Home: races[0],
+      End: races.at(-1),
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onMilestoneClick(race)
+    } else if (e.key in target) {
+      e.preventDefault()
+      const next = target[e.key]
+      if (next) svgRef.current.querySelector(`[data-race="${next.id}"]`)?.focus()
+    }
+  }
+
   // Find the nearest marker to the click point (SVG coordinates)
   // This avoids z-order issues where overlapping hit circles intercept the wrong click
   function handleSVGClick(e) {
     e.stopPropagation()
     const svg = svgRef.current
     if (!svg || markerPositions.length === 0) return
+
+    // Clic envoyé par un lecteur d'écran : pas de position de souris
+    if (e.detail === 0) {
+      const id = e.target.closest('[data-race]')?.getAttribute('data-race')
+      const race = races.find((r) => r.id === id)
+      if (race) onMilestoneClick(race)
+      return
+    }
 
     const pt = svg.createSVGPoint()
     pt.x = e.clientX
@@ -149,8 +181,9 @@ export default function MountainSVG({
         viewBox="-5 -20 1035 535"
         xmlns="http://www.w3.org/2000/svg"
         className="mountain-svg"
-        role="img"
-        aria-label="Le parcours de Dominique Chaput : un chemin qui monte vers un sommet, avec une étoile par course, de 2003 à la Diagonale des Fous, son rêve. Les courses sont dans la liste « Toutes ses courses »."
+        role="toolbar"
+        aria-label="Le parcours de Dominique : une étoile par course"
+        aria-describedby="star-help"
         onMouseOver={(e) => { if (labelsOff && !e.target.closest('.milestone-g')) setLabelsOff(false) }}
         onClickCapture={handleSVGClick}
       >
@@ -197,6 +230,7 @@ export default function MountainSVG({
           </filter>
         </defs>
 
+        <g aria-hidden="true">
         {/* Sky — extended to cover frieze zone */}
         <rect x="-5" y="-20" width="1035" height="535" fill="url(#skyGrad)" />
 
@@ -272,6 +306,8 @@ export default function MountainSVG({
         <rect x="-5" y="-20" width="1035" height="535" fill="url(#summitHaze)" />
 
 
+        </g>
+
         {/* Milestone markers — two passes so labels always render above all dots.
             Clicks are handled at SVG level (onClickCapture) so z-order doesn't affect them. */}
         {markerPositions.map((pos) => {
@@ -289,9 +325,25 @@ export default function MountainSVG({
               onClick={() => {}}
               isActiveRef={state === 'active' ? activeGroupRef : null}
               mode="dot"
+              buttonProps={{
+                role: 'button',
+                tabIndex: race.id === currentId ? 0 : -1,
+                'data-race': race.id,
+                'aria-label': race.isDream
+                  ? `${race.name}, le rêve de Dom, ${race.distance_km} km`
+                  : `${race.name}, ${race.date.slice(0, 4)}, ${race.distance_km} km`,
+                onKeyDown: (e) => handleStarKey(e, race),
+                onFocus: (e) => {
+                  setCurrentId(race.id)
+                  setLabelsOff(false)
+                  if (e.currentTarget.matches(':focus-visible')) setFocusedId(race.id)
+                },
+                onBlur: () => setFocusedId(null),
+              }}
             />
           )
         })}
+        <g aria-hidden="true">
         {markerPositions.map((pos) => {
           const race = races.find((r) => r.id === pos.id)
           if (!race) return null
@@ -307,6 +359,7 @@ export default function MountainSVG({
               onClick={() => {}}
               isActiveRef={null}
               mode="label"
+              focused={race.id === focusedId}
             />
           )
         })}
@@ -372,7 +425,11 @@ export default function MountainSVG({
             </g>
           )
         })}
+        </g>
       </svg>
+      <p id="star-help" className={`star-help${focusedId ? ' is-visible' : ''}`}>
+        Flèches gauche et droite : changer d'étoile. Entrée : ouvrir la course.
+      </p>
     </div>
   )
 }

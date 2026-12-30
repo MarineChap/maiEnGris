@@ -23,6 +23,15 @@ function splitName(name) {
   return [name, null]
 }
 
+function FocusRing({ r }) {
+  return (
+    <g className="milestone-ring">
+      <circle r={r} fill="none" stroke="white" strokeWidth={6} />
+      <circle r={r} fill="none" stroke="var(--color-navy)" strokeWidth={3} />
+    </g>
+  )
+}
+
 export default function MilestoneMarker({
   x,
   y,
@@ -32,6 +41,8 @@ export default function MilestoneMarker({
   onClick,
   isActiveRef,
   mode = 'all', // 'dot' | 'label' | 'all'
+  focused = false, // étoile sélectionnée au clavier : son nom reste affiché
+  buttonProps,     // rend l'étoile utilisable au clavier (couche des points)
 }) {
   const groupRef = useRef(null)
 
@@ -60,13 +71,15 @@ export default function MilestoneMarker({
     return (
       <motion.g
         ref={groupRef}
-        className="milestone-g"
+        {...buttonProps}
+        className={`milestone-g${focused ? ' is-focused' : ''}`}
         style={{ x, y, cursor: 'pointer' }}
         onClick={onClick}
         whileHover={{ scale: 1.08 }}
         initial={false}
         transition={{ duration: 0 }}
       >
+        {showDot && <FocusRing r={18} />}
         {showDot && (
           <>
             {/* Outer slow pulse ring */}
@@ -166,13 +179,16 @@ export default function MilestoneMarker({
   return (
     <motion.g
       ref={groupRef}
-      className="milestone-g"
+      {...buttonProps}
+      className={`milestone-g${focused ? ' is-focused' : ''}`}
       style={{ x, y, cursor: 'pointer' }}
       onClick={onClick}
       whileHover={{ scale: 1.1 }}
       initial={false}
       transition={{ duration: 0 }}
     >
+      {showDot && <FocusRing r={14} />}
+
       {/* Hit area restricted to the dot size to avoid overlapping neighbours */}
       <circle r={10} fill="transparent" />
 

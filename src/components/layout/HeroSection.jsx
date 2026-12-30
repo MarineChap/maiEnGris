@@ -19,7 +19,7 @@ export default function HeroSection() {
               chaque pas s'ajoute au compteur commun.
             </p>
             <p className="hero__hint">
-              Choisissez une étape du chemin, ou une course dans la liste, pour découvrir son histoire.
+              Choisissez une étoile du chemin pour découvrir l'histoire de la course.
             </p>
             <p className="hero__contribute">
               Vous avez des photos ou des anecdotes à partager ?{' '}

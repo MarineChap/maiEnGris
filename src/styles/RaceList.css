@@ -1,12 +1,12 @@
 .race-list { padding: 8px 48px 56px; color: var(--color-navy); }
-.race-list__title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
-.race-list__intro { margin: 6px 0 20px; line-height: 1.6; }
+.race-list__title { display: inline; font-size: 1rem; font-weight: 700; }
+.race-list__intro { margin: 14px 0 20px; line-height: 1.6; }
 .race-list__years { columns: 3 300px; column-gap: 28px; }
 .race-list__year { margin-bottom: 18px; }
 .race-list__year h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; break-after: avoid; }
 .race-list__year ul { list-style: none; display: grid; gap: 6px; }
 .race-list__year li { break-inside: avoid; }
-.race-list details { background: var(--color-white); border: 1px solid rgba(29, 43, 82, 0.15); border-radius: var(--radius-md); }
+.race-list li details { background: var(--color-white); border: 1px solid rgba(29, 43, 82, 0.15); border-radius: var(--radius-md); }
 .race-list summary { padding: 10px 14px; cursor: pointer; font-size: 0.92rem; line-height: 1.4; border-radius: var(--radius-md); }
 .race-list summary:hover { background: #eaf6fb; }
 .race-list__name { font-weight: 600; }

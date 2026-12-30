@@ -16,7 +16,7 @@ export default function Dialog({ labelledBy, className = '', onClose, children }
     dialog.querySelector('[data-dialog-focus]')?.focus()
     return () => {
       dialog.close()
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+      if (opener?.isConnected) opener.focus()
     }
   }, [])
 
