@@ -10,8 +10,9 @@ import { LIGHTING } from './sky'
 import GiftSheet from './GiftSheet'
 import StarDialog from './StarDialog'
 import SignalForm, { SignalStar } from './SignalForm'
+import Climb from './Climb'
 import { PhotoButton, PhotoView } from './Photo'
-import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR, SIGNAUX, litBy, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
+import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, SIGNALS_PER_STAR, SIGNAUX, litBy, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
 
 const nf = (n) => Math.round(n).toLocaleString('fr-FR')
 
@@ -79,7 +80,7 @@ export default function App2027() {
                 <div className="side__signals">
                   <p><strong>{signals}</strong> Signaux sur {GOAL}</p>
                   <Gauge value={signals / GOAL} />
-                  {phase === 'pendant' && <button type="button" className="btn btn--gold" onClick={() => setShowForm(true)}>Allumer mon Signal</button>}
+                  {phase === 'pendant' && <button type="button" className="btn btn--gold" onClick={() => setShowForm('choix')}>Allumer mon Signal</button>}
                 </div>
               )}
 
@@ -144,7 +145,7 @@ export default function App2027() {
       </details></aside>
 
       {panel === 'monter' && (
-        <Panel title="Monter au Signal" onClose={() => setPanel(null)}><Routes /></Panel>
+        <Panel title="Monter au Signal" onClose={() => setPanel(null)}><Climb onLight={phase === 'pendant' ? () => { setPanel(null); setShowForm('or') } : null} /></Panel>
       )}
       {panel === 'messages' && (
         <Panel title="Vos messages" onClose={() => setPanel(null)}>
@@ -165,7 +166,7 @@ export default function App2027() {
       {photo && (
         <PhotoView m={photo.m} onClose={() => { setPhoto(null); setPanel(photo.back) }} />
       )}
-      {showForm && <SignalForm signals={signals} onDonate={noDonationYet} litCount={litCount} dedications={gifts} onClose={() => setShowForm(false)} onAdd={(a) => setAdded((l) => [...l, a])} />}
+      {showForm && <SignalForm start={showForm === 'or' ? 'or' : null} signals={signals} onDonate={noDonationYet} litCount={litCount} dedications={gifts} onClose={() => setShowForm(false)} onAdd={(a) => setAdded((l) => [...l, a])} />}
       {star?.photo && <GiftSheet star={star} gifts={gifts} onNavigate={setStar} onClose={() => setStar(null)} />}
       {star && !star.photo && <StarDialog star={star} signals={signals} onClose={() => setStar(null)} />}
       <AnimatePresence>
@@ -332,54 +333,12 @@ function Hero({ raised, done }) {
               {g.liste.map((p) => (
                 <li key={p.nom}><a href={p.url}>{p.logo ? <img src={p.logo} alt={p.nom} /> : p.nom}</a></li>
               ))}
-              {g.liste.length === 0 && Array.from({ length: g.places }, (_, i) => <li key={i} className="support__free">{g.libre}</li>)}
+              {g.liste.length === 0 && Array.from({ length: g.places }, (_, i) => <li key={i} className="support__free">{g.libre[i % g.libre.length]}</li>)}
             </ul>
           </section>
         ))}
         <a className="support__join" href="mailto:marine@surlestracesdedom.fr">Nous soutenir</a>
       </div>
     </section>
-  )
-}
-
-function Routes() {
-  const [tracks, setTracks] = useState({})
-  useEffect(() => {
-    fetch('/training-data.json').then((r) => r.json()).then((d) => {
-      const all = Object.values(d).flat()
-      setTracks(Object.fromEntries(ROUTES.map((r) => [r.date, all.find((t) => t.date === r.date)?.polyline ?? []])))
-    }).catch(() => {})
-  }, [])
-  return (
-    <>
-      <p>Trois sorties de Dom. Au sommet, une boîte avec des pins à emporter.</p>
-      <ul className="routes" role="list">
-        {ROUTES.map((r) => (
-          <li key={r.date}>
-            <Trace points={tracks[r.date]} />
-            <p><strong>{r.km} km</strong><br />depuis {r.depart}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="todo">Aperçu : parcours à refaire à pied avant de publier.</p>
-    </>
-  )
-}
-
-function Trace({ points }) {
-  if (!points?.length) return <div className="trace" />
-  const k = Math.cos((45.64 * Math.PI) / 180)
-  const P = points.map(([a, b]) => [b * k, -a])
-  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1])
-  const [x0, y0] = [Math.min(...xs), Math.min(...ys)]
-  const w = Math.max(...xs) - x0, h = Math.max(...ys) - y0
-  const s = Math.min(230 / w, 120 / h)
-  const at = ([x, y]) => [(x - x0) * s + (260 - w * s) / 2, (y - y0) * s + (150 - h * s) / 2]
-  const [sx, sy] = at([4.5932366 * k, -45.6382459])
-  return (
-    <svg className="trace" viewBox="0 0 260 150" aria-hidden="true">
-      <path d={P.map((p, i) => `${i ? 'L' : 'M'}${at(p).map((n) => n.toFixed(1)).join(',')}`).join(' ')} />
-      <circle cx={sx} cy={sy} r="5" />
-    </svg>
   )
 }

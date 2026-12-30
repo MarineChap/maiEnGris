@@ -11,8 +11,8 @@ const CHOICES = [
   { value: 'mot', titre: 'Je ne peux pas monter', texte: "J'allume une lumière avec un mot." },
 ]
 
-export default function SignalForm({ signals, litCount, dedications, onClose, onAdd, onDonate }) {
-  const [type, setType] = useState(null)
+export default function SignalForm({ start = null, signals, litCount, dedications, onClose, onAdd, onDonate }) {
+  const [type, setType] = useState(start)
   const [gift, setGift] = useState(false)
   const [place, setPlace] = useState(() => randomFree(dedications))
   const [photo, setPhoto] = useState(null)
