@@ -22,12 +22,11 @@ export const ROUTES = [
   { date: '2018-08-15', depart: 'Taluyers', km: '33,7', montee: 'plus de 700 m', duree: 'une longue journée', jour: '15 août 2018' },
 ]
 
-// Messages inventés, seulement pour voir la mise en page
+// Messages inventés, seulement pour voir la mise en page. En vrai, la liste mêlera ceux du site et ceux
+// écrits par erreur sur Alvarum (refreshAlvarum, dans services/contributions.js), sans les distinguer
 export const EXEMPLES = [
   { id: 'e1', prenom: 'Exemple A', type: 'or', lieu: 'Signal de Saint-André', km: 9.7, message: 'Montée au lever du soleil. La boîte est bien là !', photo: '/photos/trail_glieres.jpg', photoAlt: 'Des sapins et des sommets rocheux émergent des nuages' },
   { id: 'e2', prenom: 'Exemple B', type: 'bleu', lieu: 'Un phare en Bretagne', km: 4, message: '', photo: '/photos/beaufortain_3.jpg', photoAlt: 'Un lac de montagne turquoise entouré de sapins et de sommets' },
-  // don : message laissé sur Alvarum. Les vrais viendront de refreshAlvarum(), dans services/contributions.js
-  { id: 'don-1', prenom: 'Exemple H', don: true, message: 'Un petit mot laissé sur Alvarum, avec mon don.' },
   { id: 'e3', prenom: 'Exemple C', type: 'bleu', lieu: 'Une colline près de Lille', km: 6, message: 'Pour toi, qui ne peux pas monter cette année.', dedie: 'Prénom' },
   { id: 'e4', prenom: 'Exemple D', type: null, lieu: null, km: 12, message: 'Pas de sommet, mais des kilomètres.' },
   { id: 'e5', prenom: 'Exemple E', type: 'or', lieu: 'Signal de Saint-André', km: 15, message: 'Partis de Chaussan avec les enfants. Une belle journée.', photo: '/photos/nicolet_revard.png', photoAlt: 'Une croix au bord d’une falaise, au-dessus de la vallée' },

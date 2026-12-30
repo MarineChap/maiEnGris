@@ -155,9 +155,9 @@ export default function App2027() {
           <ul className="feed" role="list">
             {shared.map((m) => (
               <li key={m.id}>
-                {m.don ? <span className="feed__don" aria-hidden="true">♥</span> : <SignalStar type={m.dedie ? 'dedie' : 'or'} />}
+                <SignalStar type={m.dedie ? 'dedie' : 'or'} />
                 <div>
-                  <p><strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}{m.don && <span className="with-gift">, avec son don</span>}</p>
+                  <p><strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}</p>
                   {m.message && <p>{m.message}</p>}
                   {m.photo && <PhotoButton m={m} onClick={() => { setPanel(null); setPhoto({ m, back: 'messages' }) }} />}
                 </div>
@@ -212,7 +212,7 @@ function Latest({ messages, onPhoto }) {
         <li key={m.id}>
           {m.photo && <PhotoButton m={m} onClick={() => onPhoto(m)} />}
           <div>
-            <strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}{m.don && <span className="with-gift">, avec son don</span>}
+            <strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}
             <p>{m.message || m.lieu}</p>
           </div>
         </li>
@@ -293,7 +293,6 @@ function Hero({ raised, done }) {
             </div>
             <button type="button" className="btn btn--navy" onClick={noDonationYet}>Faire un don →</button>
             <p className="cause__tax">Un don de <strong>100 €</strong> vous revient à <strong>34 €</strong> après impôt.</p>
-            <p className="cause__notice">Votre message Alvarum pourra paraître ici, avec votre prénom, sans le montant.</p>
             <p><a href={ASSOCIATION_URL}>Découvrir l'association et la maladie</a></p>
             <div className="impact">
               <h2>En 2026, grâce à vous</h2>

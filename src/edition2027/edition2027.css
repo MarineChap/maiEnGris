@@ -25,7 +25,7 @@ h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
 .hero-wrapper .hero-assoc__desc, .hero-wrapper .hero__intro { font-size: var(--t3); line-height: 1.5; max-width: 42ch; color: inherit; }
 .cause { color: var(--color-navy); }
 .cause .btn { align-self: flex-start; }
-.cause .cause__tax, .cause .cause__notice, .impact p, .impact li, .hero-wrapper .hero__contribute { font-size: var(--t4); font-style: normal; line-height: 1.5; color: inherit; }
+.cause .cause__tax, .impact p, .impact li, .hero-wrapper .hero__contribute { font-size: var(--t4); font-style: normal; line-height: 1.5; color: inherit; }
 .cause__goal strong { font-size: var(--t2); }
 .impact { border-top: 1px solid var(--line); padding-top: clamp(10px, 2vh, 18px); }
 .impact h2 { font-size: var(--t3); margin-bottom: 4px; }
@@ -182,8 +182,6 @@ h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
 .panel h2 { font-size: var(--t2); letter-spacing: -0.02em; margin-bottom: 8px; }
 .panel .addkm-close, .star-card .addkm-close { color: var(--color-navy); font-size: 26px; }
 .feed { list-style: none; }
-.feed__don { flex: none; width: 30px; text-align: center; font-size: 1.5rem; line-height: 1.25; }
-.with-gift { font-weight: 400; }
 .feed li { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
 .modal-header--gift { gap: 14px; justify-content: flex-start; }
 .modal-header--gift .modal-header__info { flex: 1; text-align: left; }
