@@ -38,12 +38,15 @@ export async function getAlvarumAmount() {
   return data?.value ?? null
 }
 
-/** Montant du moment, lu sur Alvarum par la fonction scrape-alvarum. null si elle ne répond pas */
-export async function refreshAlvarumAmount() {
+/**
+ * Montant et messages du moment, lus sur Alvarum par la fonction scrape-alvarum : { amount, messages }.
+ * messages : [{ id, prenom, message, date }]. null si elle ne répond pas
+ */
+export async function refreshAlvarum() {
   if (!supabase) return null
   const { data, error } = await supabase.functions.invoke('scrape-alvarum')
-  if (error) { console.error('[refreshAlvarumAmount]', error); return null }
-  return data?.amount ?? null
+  if (error) { console.error('[refreshAlvarum]', error); return null }
+  return data
 }
 
 /** Retourne toutes les contributions triées par date croissante (pour la page complète) */

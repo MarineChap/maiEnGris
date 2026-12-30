@@ -8,7 +8,7 @@ import AddKmModal from './components/layout/AddKmModal'
 import UpdateBanner from './components/layout/UpdateBanner'
 import AllKmsPage from './components/AllKmsPage'
 import { RACES, CURRENT_KM, FINAL_PEAK_KM, DONATION_URL } from './data/races'
-import { getAlvarumAmount, refreshAlvarumAmount, getStats, getRecentContributions } from './services/contributions'
+import { getAlvarumAmount, refreshAlvarum, getStats, getRecentContributions } from './services/contributions'
 
 const POLL_MS = 60_000
 
@@ -43,7 +43,7 @@ export default function App({ initial }) {
   // et dès que la personne revient sur l'onglet, par exemple après son don
   useEffect(() => {
     const show = (amount) => { if (amount) setTotalDonations(amount) }
-    const refresh = () => { if (!document.hidden) refreshAlvarumAmount().then(show) }
+    const refresh = () => { if (!document.hidden) refreshAlvarum().then((a) => show(a?.amount)) }
     getAlvarumAmount().then(show).finally(refresh)
     const id = setInterval(refresh, POLL_MS)
     document.addEventListener('visibilitychange', refresh)
