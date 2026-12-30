@@ -1,7 +1,7 @@
 // Géométrie du ciel, partagée par la page et par le choix de la place d'une étoile
 import { RACES } from '../data/races'
 import RELIEF from './relief.json' // vraie ligne des monts, voir scripts/relief-du-signal.py
-import CIEL from './ciel.json' // vrai ciel du 23 mai, voir scripts/ciel-du-signal.py
+import CIEL from './ciel.json' // vrai ciel du 23 mai à 23 h 30, voir scripts/ciel-du-signal.py
 
 export const W = 1200
 export const H = 640
@@ -28,7 +28,7 @@ export const DUST = CIEL.fond.flatMap(([x, y, mag]) => [[x, y, mag], [-x, y, mag
 export const LINES = CIEL.lignes.map(([a, b, c, d]) => `M${a},${b}L${c},${d}`).join('')
 
 // Chaque course a sa vraie étoile : les plus longues ont les plus brillantes, et la
-// Diagonale des Fous a Arcturus, la plus brillante de cette nuit-là.
+// Diagonale des Fous a Capella, la plus brillante de ce ciel.
 const byLength = [...RACES].sort((a, b) => b.isDream - a.isDream || b.distance_km - a.distance_km)
 // Elles s'allument un peu partout, sans ordre ; la Diagonale est toujours la dernière
 const turn = [...RACES]
@@ -43,6 +43,9 @@ export const DOM_STARS = byLength
   }))
   .sort((a, b) => a.x - b.x) // au clavier, on va de gauche à droite
 export const LIGHTING = turn
+
+/** Jupiter et Mars, montrées seulement le 23 mai. */
+export const PLANETS = CIEL.planetes.map(([x, y, nom]) => ({ x, y, nom }))
 
 // Hasard regroupé autour d'un centre
 const spread = (n) => rnd(n) + rnd(n + 0.37) + rnd(n + 0.71) - 1.5
@@ -70,6 +73,7 @@ const free = (x, y, taken) =>
   x > 16 && x < W - 16 && y > 18 && y < ridge(x) - 20
   && !(Math.abs(x - SIGNAL_X) < 115 && y > 420) // nom du Signal
   && DOM_STARS.every((s) => Math.hypot(s.x - x, s.y - y) > 15 + 13 * s.s)
+  && PLANETS.every((p) => Math.hypot(p.x - x, p.y - y) > 34)
   && taken.every((s) => Math.hypot(s.x - x, s.y - y) > 24)
 
 /** Place libre la plus proche du point demandé. */

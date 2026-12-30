@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DOM_STARS, DUST, H, HILLS, HOMES, LINES, SIGNAL_X, SIGNAL_Y, SPARK, STAR, VILLAGES, W, signalLight } from './sky'
+import { DOM_STARS, DUST, H, HILLS, HOMES, LINES, PLANETS, SIGNAL_X, SIGNAL_Y, SPARK, STAR, VILLAGES, W, signalLight } from './sky'
 
 const HILL_COLORS = ['#2b4170', '#223560', '#1a2a50', '#132142', '#0d1833']
 // Villages nommés sur le dessin ; les autres ont seulement leurs lumières
@@ -8,7 +8,7 @@ const NAMED = ['Saint-André-la-Côte', 'Taluyers', 'Orliénas', 'Mornant', 'Cha
 // Noms cachés sur téléphone, où les lettres doivent être plus grandes
 const SMALL = ['Riverie', 'Chaussan', 'Rontalon', 'Messimy', 'Chabanière', 'Brindas']
 
-export default function NightSky({ litCount, signals, dedications, onSelect, onSummit }) {
+export default function NightSky({ litCount, signals, dedications, birthday, onSelect, onSummit }) {
   // Les étoiles de Dom, puis celles que les participants ont ajoutées
   const stars = useMemo(() => [
     ...DOM_STARS.map((s) => ({ ...s, id: s.race.id, lit: s.rank < litCount })),
@@ -74,6 +74,10 @@ export default function NightSky({ litCount, signals, dedications, onSelect, onS
             <stop offset="0.35" stopColor="#FFD700" stopOpacity="0.28" />
             <stop offset="1" stopColor="#FFD700" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="halo-planet">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id="halo-gift">
             <stop offset="0" stopColor="#FFB3D1" stopOpacity="0.7" />
             <stop offset="0.35" stopColor="#FF8FBB" stopOpacity="0.25" />
@@ -84,7 +88,16 @@ export default function NightSky({ litCount, signals, dedications, onSelect, onS
         <g aria-hidden="true">
           <rect x={-W} y="-900" width={3 * W} height="1800" fill="url(#night)" />
           {DUST.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#fff" opacity={d.o} />)}
-          <path d={LINES} fill="none" stroke="#A0DDF3" strokeWidth="0.7" opacity="0.11" />
+          <path d={LINES} fill="none" stroke="#A0DDF3" strokeWidth="0.7" opacity="0.11" className={birthday ? 'sky__lines is-birthday' : 'sky__lines'} />
+          {birthday && PLANETS.map((p) => (
+            <g key={p.nom} className={`planet planet--${p.nom.toLowerCase()}`} transform={`translate(${p.x},${p.y})`}>
+              <g className="planet__in">
+                <circle r={p.nom === 'Jupiter' ? 26 : 17} fill="url(#halo-planet)" />
+                <circle r={p.nom === 'Jupiter' ? 5.5 : 3.8} fill={p.nom === 'Jupiter' ? '#FFF6E0' : '#FF9A5C'} />
+                <text y={p.nom === 'Jupiter' ? 24 : 21} textAnchor="middle" className="sky__village">{p.nom}</text>
+              </g>
+            </g>
+          ))}
           {HILLS.map((d, i) => <path key={i} d={d} fill={HILL_COLORS[i]} />)}
           {HOMES.map((h, i) => <circle key={i} cx={h.x.toFixed(1)} cy={h.y.toFixed(1)} r="0.9" fill="#ffd9a0" opacity="0.55" />)}
           {lights.map((l, i) => (
@@ -140,6 +153,10 @@ export default function NightSky({ litCount, signals, dedications, onSelect, onS
     </div>
       <button type="button" className="sky__slide sky__slide--left" onClick={() => slide(-1)} aria-label="Voir le ciel à gauche">‹</button>
       <button type="button" className="sky__slide sky__slide--right" onClick={() => slide(1)} aria-label="Voir le ciel à droite">›</button>
+      {/* La date sans dire pourquoi : l'anniversaire de Dom est gardé pour le 23 mai */}
+      {birthday
+        ? <p className="sky__date sky__date--birthday"><strong>Joyeux anniversaire Dom.</strong> <span>Ce soir à 23 h 30, Jupiter brille au-dessus du Signal.</span></p>
+        : <p className="sky__date">Le ciel vu de Taluyers, le 23 mai 2027 à 23 h 30</p>}
       <ul className="sky__legend" role="list">
         <li><svg viewBox="-11 -11 22 22" aria-hidden="true"><path d={STAR} fill="#FFD700" /></svg>Une course de Dom</li>
         <li><svg viewBox="-11 -11 22 22" aria-hidden="true"><path d={SPARK} fill="#FF9EC4" /></svg>Une étoile dédiée</li>

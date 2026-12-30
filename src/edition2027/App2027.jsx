@@ -15,10 +15,14 @@ import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR, SIGNAU
 
 const nf = (n) => Math.round(n).toLocaleString('fr-FR')
 
+// Le 23 mai 2027, heure de Paris : les planètes et le message pour Dom apparaissent
+const isBirthday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) === '2027-05-23'
+
 export default function App2027() {
   const [phase, setPhase] = useState('pendant') // 'avant' | 'pendant' | 'apres'
   const [demo, setDemo] = useState(87)
   const [demoGifts, setDemoGifts] = useState(18)
+  const [birthday, setBirthday] = useState(isBirthday)
   const [star, setStar] = useState(null)
   const [photo, setPhoto] = useState(null) // photo agrandie, et la fenêtre où revenir
   const [panel, setPanel] = useState(null) // 'monter' | 'messages'
@@ -65,12 +69,12 @@ export default function App2027() {
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu').focus() }}>Aller au contenu</a>
       <SiteHeader />
 
-      {archive ? <Edition2026 races={RACES} onSelect={setRace} /> : (
+      {archive ? <Edition2026 races={RACES} onSelect={setRace} onPhoto={(m) => setPhoto({ m, back: null })} /> : (
         <main id="contenu" tabIndex={-1}>
           <Hero raised={phase === 'avant' ? null : raised} done={phase === 'apres'} />
 
           <section id="defi" className="challenge" aria-labelledby="defi-title">
-            <NightSky litCount={litCount} signals={signals} dedications={gifts} onSelect={openStar} onSummit={() => setPanel('monter')} />
+            <NightSky litCount={litCount} signals={signals} dedications={gifts} birthday={birthday} onSelect={openStar} onSummit={() => setPanel('monter')} />
             <div className="side">
               <div className="side__title">
                 <h2 id="defi-title">{phase === 'apres' ? 'Son ciel est rallumé. Merci.' : 'Rallumons le ciel de ses courses'}</h2>
@@ -144,6 +148,7 @@ export default function App2027() {
             <input type="range" min="0" max={DEDICACES.length} value={demoGifts} onChange={(e) => setDemoGifts(Number(e.target.value))} /> {demoGifts}
           </label>
         )}
+        <label><input type="checkbox" checked={birthday} onChange={(e) => setBirthday(e.target.checked)} /> C'est le 23 mai</label>
         <span>Chiffres inventés</span>
       </details></aside>
 
@@ -322,10 +327,14 @@ function Hero({ raised, done }) {
             <p className="cause__tax">Un don de <strong>100 €</strong> vous revient à <strong>34 €</strong> après impôt.</p>
             <p><a href={ASSOCIATION_URL}>Découvrir l'association et la maladie</a></p>
             <div className="impact">
-              <h2>En 2026, grâce à vous</h2>
+              <div className="impact__head">
+                <h2>En 2026, grâce à vous</h2>
+                <a className="impact__open" href="#2026">Revoir l'édition 2026 →</a>
+              </div>
               <ul role="list">
                 <li><strong>{nf(BILAN_2026.dons)} €</strong> réunis ensemble</li>
                 <li><strong>{nf(BILAN_2026.km)} km</strong> pour Dom</li>
+                <li><strong>{BILAN_2026.participations}</strong> participations</li>
               </ul>
               <p>Vos dons ont aidé à financer l'un des 16 projets de recherche soutenus par l'association. <a href={PROJETS_2026_URL}>Voir les projets</a></p>
             </div>
