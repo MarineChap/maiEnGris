@@ -14,6 +14,9 @@ import Climb from './Climb'
 import { PhotoButton, PhotoView } from './Photo'
 import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, SIGNALS_PER_STAR, SIGNAUX, litBy, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
 
+// En ligne, la page 2026 est le site actuel : l'archive locale n'est jamais publiée
+const EDITION_2026 = import.meta.env.DEV ? '/apercu-2026.html' : '/'
+
 const nf = (n) => Math.round(n).toLocaleString('fr-FR')
 
 // Le 23 mai 2027, heure de Paris : les planètes et le message pour Dom apparaissent
@@ -59,7 +62,7 @@ export default function App2027() {
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu').focus() }}>Aller au contenu</a>
       <SiteHeader>
         <nav className="editions" aria-label="Éditions">
-          <a href="/apercu-2026.html">Revoir l'édition 2026</a>
+          <a href={EDITION_2026}>Revoir l'édition 2026</a>
         </nav>
       </SiteHeader>
 
@@ -117,12 +120,12 @@ export default function App2027() {
       <footer className="site-footer">
         <p className="site-footer__main">Les dons vont directement à l'association Des Étoiles Dans La Mer - Vaincre Le Glioblastome.</p>
         <p className="site-footer__note">
-          <a href="/apercu-2026.html">Édition 2026</a> · <a href="mailto:marine@surlestracesdedom.fr">Devenir partenaire</a> · <a href="mailto:marine@surlestracesdedom.fr">Nous écrire</a> · <a href="/mentions-legales.html">Mentions légales</a>
+          <a href={EDITION_2026}>Édition 2026</a> · <a href="mailto:marine@surlestracesdedom.fr">Devenir partenaire</a> · <a href="mailto:marine@surlestracesdedom.fr">Nous écrire</a> · <a href="/mentions-legales.html">Mentions légales</a>
         </p>
       </footer>
 
       <aside aria-label="Réglages de l'aperçu"><details className="demo">
-        <summary>Réglages de l'aperçu</summary>
+        <summary>Démo : chiffres inventés</summary>
         <label>Moment{' '}
           <select value={phase} onChange={(e) => setPhase(e.target.value)}>
             <option value="avant">Avant mai</option>
@@ -141,7 +144,6 @@ export default function App2027() {
           </label>
         )}
         <label><input type="checkbox" checked={birthday} onChange={(e) => setBirthday(e.target.checked)} /> C'est le 23 mai</label>
-        <span>Chiffres inventés</span>
       </details></aside>
 
       {panel === 'monter' && (
@@ -298,7 +300,7 @@ function Hero({ raised, done }) {
                 <li><strong>{nf(BILAN_2026.km)} km</strong> pour Dom</li>
                 <li><strong>{BILAN_2026.participations}</strong> participations</li>
               </ul>
-              <p>Vos dons ont aidé à financer l'un des 16 projets de recherche soutenus par l'association. <a href={PROJETS_2026_URL}>Voir les projets</a></p>
+              <p>Partout en France, près de 40 actions ont porté Mai en Gris. Avec la nôtre, vous avez aidé à financer l'un des 16 projets de recherche soutenus par l'association. <a href={PROJETS_2026_URL}>Voir les projets</a></p>
             </div>
           </div>
         </div>
