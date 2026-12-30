@@ -26,27 +26,17 @@ async function getJson(path: string) {
   return res.json()
 }
 
-const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
-const isUpper = (w: string) => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase()
-
-/** Le prénom seul : la personne a signé pour Alvarum, pas pour ce site. */
-function firstName(d: Don) {
-  const words = (d.alias ?? '').trim().split(/\s+/).filter(Boolean)
-  if (d.stayAnonymous || !words.length || words[0].includes('@')) return 'Anonyme'
-  if (/^familles?$/i.test(words[0])) return 'Une famille'
-  if (/^(m|mr|mme|mlle|monsieur|madame|mademoiselle|les?|la|sarl|sas|association|asso)\.?$/i.test(words[0])) return 'Anonyme'
-  // « Marie et Paul Dupont »
-  if (words.length > 2 && /^(et|&)$/i.test(words[1])) return `${capital(words[0])} et ${capital(words[2])}`
-  // « DUPONT Marie » : le nom en capitales est écrit en premier
-  const name = isUpper(words[0]) ? words.find((w) => !isUpper(w)) ?? words[0] : words[0]
-  return isUpper(name) ? capital(name) : name
+/** Le nom tel que la personne l'a écrit sur Alvarum, sauf don anonyme ou adresse e-mail. */
+function donorName(d: Don) {
+  const name = (d.alias ?? '').trim()
+  return d.stayAnonymous || !name || name.includes('@') ? 'Anonyme' : name
 }
 
 /** Les messages laissés avec un don, du plus récent au plus ancien. Jamais le montant du don. */
 function toMessages(dons: Don[]): Message[] {
   return dons
     .filter((d) => d.comment?.trim() && d.creationDate >= MESSAGES_SINCE)
-    .map((d) => ({ id: `don-${d.id}`, prenom: firstName(d), message: d.comment!.trim(), date: d.creationDate }))
+    .map((d) => ({ id: `don-${d.id}`, prenom: donorName(d), message: d.comment!.trim(), date: d.creationDate }))
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 
