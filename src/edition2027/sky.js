@@ -16,14 +16,15 @@ export const rnd = (n) => {
 }
 
 // Les monts du Lyonnais vus de Taluyers, du plus loin au plus près
-export const HILLS = RELIEF.couches.map((c) => `M0,${H} ${c.map(([x, y]) => `L${x},${y}`).join(' ')} L${W},${H} Z`)
+const mirror = (pts) => [...pts.map(([x, y]) => [-x, y]).reverse(), ...pts, ...pts.map(([x, y]) => [2 * W - x, y]).reverse()]
+export const HILLS = RELIEF.couches.map((c) => `M${-W},900 ${mirror(c).map(([x, y]) => `L${x},${y}`).join(' ')} L${2 * W},900 Z`)
 export const VILLAGES = RELIEF.villages
 
 /** Hauteur de la ligne des monts à cet endroit. */
 const step = W / (RELIEF.couches[0].length - 1)
 const ridge = (x) => Math.min(...RELIEF.couches.map((c) => c[Math.min(c.length - 1, Math.max(0, Math.round(x / step)))][1]))
 
-export const DUST = CIEL.fond.map(([x, y, mag]) => ({ x, y, r: Math.max(0.5, 2.1 - mag * 0.28), o: Math.max(0.3, 1 - mag * 0.13) }))
+export const DUST = CIEL.fond.flatMap(([x, y, mag]) => [[x, y, mag], [-x, y, mag], [2 * W - x, y, mag]]).map(([x, y, mag]) => ({ x, y, r: Math.max(0.5, 2.1 - mag * 0.28), o: Math.max(0.3, 1 - mag * 0.13) }))
 export const LINES = CIEL.lignes.map(([a, b, c, d]) => `M${a},${b}L${c},${d}`).join('')
 
 // Chaque course a sa vraie étoile : les plus longues ont les plus brillantes, et la

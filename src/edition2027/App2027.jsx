@@ -1,18 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import MilestoneModal from '../components/RaceMountainPath/MilestoneModal'
+import Dialog from '../components/Dialog'
 import SiteHeader from '../components/layout/SiteHeader'
-import Markdown from '../components/Markdown'
 import { photoAlt } from '../data/photoAlts'
-import { RACES } from '../data/races'
-import '../styles/StatsHeader.css'
+import { ASSOCIATION_URL, RACES } from '../data/races'
 import NightSky from './NightSky'
 import { LIGHTING } from './sky'
 import GiftSheet from './GiftSheet'
 import StarDialog from './StarDialog'
 import SignalForm, { SignalStar } from './SignalForm'
 import Edition2026 from './Edition2026'
-import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR } from './config'
+import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
 
 const nf = (n) => Math.round(n).toLocaleString('fr-FR')
 
@@ -21,6 +20,8 @@ export default function App2027() {
   const [demo, setDemo] = useState(87)
   const [demoGifts, setDemoGifts] = useState(18)
   const [star, setStar] = useState(null)
+  const [photo, setPhoto] = useState(null) // photo agrandie, et la fenêtre où revenir
+  const [panel, setPanel] = useState(null) // 'monter' | 'messages'
   const [added, setAdded] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [race, setRace] = useState(null)
@@ -49,9 +50,8 @@ export default function App2027() {
     else setStar(s)
   }
 
-  const last = litCount ? LIGHTING[litCount - 1] : null
-  const next = LIGHTING[litCount]
-  const missing = SIGNALS_PER_STAR - (signals % SIGNALS_PER_STAR)
+  const raised = signals * 27 // inventé pour l'aperçu
+  const shared = [...added].reverse().concat(EXEMPLES).filter((m) => m.message || m.photo)
   const archive = page === '#2026'
 
   return (
@@ -61,115 +61,66 @@ export default function App2027() {
 
       {archive ? <Edition2026 races={RACES} onSelect={setRace} /> : (
         <main id="contenu" tabIndex={-1}>
-          <Hero />
-          <Stats phase={phase} signals={signals} onAdd={() => setShowForm(true)} />
+          <Hero raised={phase === 'avant' ? null : raised} />
 
-          <section id="defi" className="challenge">
-            <div className="challenge__text">
-              <h2>{phase === 'apres' ? 'Le ciel de ses courses est rallumé' : 'Le défi : rallumer le ciel de ses courses'}</h2>
-              {phase === 'avant' && <p>En mai, montez sur un point haut et allumez un Signal pour Dom. Rendez-vous le 1<sup>er</sup> mai 2027.</p>}
-              {phase === 'pendant' && <p>Montez sur un point haut et allumez un Signal. Tous les {SIGNALS_PER_STAR} Signaux, une course de Dom se rallume. Vous pouvez aussi ajouter l'étoile d'un proche.</p>}
-              {phase === 'apres' && <p>{GOAL} Signaux allumés, 49 étoiles. La Diagonale des Fous, nous l'avons terminée ensemble, pour lui. Merci.</p>}
-            </div>
-            <NightSky litCount={litCount} signals={signals} dedications={gifts} onSelect={openStar} />
-            <p className="challenge__sky">Les vrais monts du Lyonnais, vus de Taluyers. Les étoiles de Dom ont la place de vraies étoiles, dans la nuit du 23 mai, jour de son anniversaire.</p>
-            {phase !== 'avant' && (
-              <dl className="tally">
-                <div><dt>Étoiles de Dom rallumées</dt><dd>{litCount} sur {RACES.length}</dd></div>
-                <div><dt>Étoiles dédiées</dt><dd>{gifts.length}</dd></div>
-                <div><dt>Kilomètres parcourus</dt><dd>{nf(climbs * 11.4 + added.reduce((t, a) => t + a.km, 0))} km</dd></div>
-                <div><dt>Dénivelé gravi</dt><dd>{nf(climbs * 390 + added.reduce((t, a) => t + (a.denivele ?? 0), 0))} m</dd></div>
-              </dl>
-            )}
-          </section>
-
-          {last && <LastStar race={last} next={next} missing={missing} onOpen={() => setRace(last)} />}
-
-          <section id="participer" className="block">
-            <div className="wrap">
-              <h2>Trois façons d'allumer un Signal</h2>
-              <div className="ways">
-                <article>
-                  <SignalStar type="or" big />
-                  <h3>À Saint-André</h3>
-                  <p>Montez au Signal de Saint-André, où Dom s'entraînait. Dans la boîte, vous trouverez un pin et un code.</p>
-                  <p className="ways__gain">Une étoile dorée à côté de votre prénom</p>
-                </article>
-                <article>
-                  <SignalStar type="bleu" big />
-                  <h3>Là où vous êtes</h3>
-                  <p>Choisissez votre propre Signal : une colline, un col, un phare ou une tour. Donnez-lui son nom sur le site.</p>
-                  <p className="ways__gain">Une étoile bleue à côté de votre prénom</p>
-                </article>
-                <article>
-                  <SignalStar type="dedie" big />
-                  <h3>Pour quelqu'un</h3>
-                  <p>Un proche ne peut pas monter ? Montez pour lui. Une nouvelle étoile naît à son nom, et vous choisissez sa place dans le ciel.</p>
-                  <p className="ways__gain">Une étoile rose, en plus de celles de Dom</p>
-                </article>
+          <section id="defi" className="challenge" aria-labelledby="defi-title">
+            <NightSky litCount={litCount} signals={signals} dedications={gifts} onSelect={openStar} onSummit={() => setPanel('monter')} />
+            <div className="side">
+              <div className="side__title">
+                <h2 id="defi-title">{phase === 'apres' ? 'Son ciel est rallumé. Merci.' : 'Rallumons le ciel de ses courses'}</h2>
+                {phase === 'avant' && <p>Rendez-vous le 1<sup>er</sup> mai 2027.</p>}
+                {phase === 'pendant' && <p>{SIGNALS_PER_STAR} Signaux rallument une course.</p>}
+                {phase === 'apres' && <p>Nous avons terminé la Diagonale des Fous ensemble, pour lui.</p>}
               </div>
-              <p>Pas de sommet cette fois ? Vos kilomètres comptent aussi dans le chemin commun.</p>
-            </div>
-          </section>
 
-          <Routes />
+              {phase !== 'avant' && (
+                <div className="side__signals">
+                  <p><strong>{signals}</strong> Signaux sur {GOAL}</p>
+                  <Gauge value={signals / GOAL} />
+                  {phase === 'pendant' && <button type="button" className="btn btn--gold" onClick={() => setShowForm(true)}>Allumer mon Signal</button>}
+                </div>
+              )}
 
-          <section className="block">
-            <div className="wrap">
-              <h2>Comprendre la maladie</h2>
-              <p className="todo">À compléter avec l'association : ce qu'est le glioblastome, où en est la recherche, et à quoi servent les dons.</p>
-            </div>
-          </section>
+              <div className="side__money">
+                {phase === 'avant'
+                  ? <p><strong>{nf(OBJECTIF_DONS)} €</strong> à réunir en mai</p>
+                  : <><p><strong>{nf(raised)} €</strong> sur {nf(OBJECTIF_DONS)}</p><Gauge value={raised / OBJECTIF_DONS} /></>}
+                {phase === 'pendant' && <button type="button" className="btn btn--navy" onClick={noDonationYet}>Faire un don</button>}
+              </div>
 
-          {phase !== 'avant' && (
-            <section className="block">
-              <div className="wrap">
-                <h2>Derniers Signaux</h2>
-                <ul className="feed" role="list">
-                  {[...added].reverse().concat(EXEMPLES).slice(0, 6).map((m) => (
-                    <li key={m.id}>
-                      <SignalStar type={m.dedie ? 'dedie' : m.type} />
-                      <div>
-                        <p><strong>{m.prenom}</strong>{m.type && <span className="sr-only">, étoile {m.type === 'or' ? 'dorée' : 'bleue'}</span>}{m.lieu && <> · {m.lieu}</>}{m.km > 0 && <> · {m.km.toLocaleString('fr-FR')} km</>}</p>
-                        {m.dedie && <p className="feed__for">Pour {m.dedie}</p>}
-                        {m.message && <p>{m.message}</p>}
-                        {m.photo && <img className="feed__photo" src={m.photo} alt={m.photoAlt || `Photo envoyée par ${m.prenom}`} />}
-                      </div>
-                    </li>
-                  ))}
+              {phase !== 'avant' && (
+                <ul className="tally" role="list">
+                  <li><strong>{litCount}</strong> courses rallumées sur {RACES.length}</li>
+                  <li><strong>{gifts.length}</strong> étoiles dédiées</li>
+                  <li><strong>{nf(climbs * 11.4 + added.reduce((t, a) => t + a.km, 0))}</strong> km parcourus</li>
                 </ul>
+              )}
+              <div className="side__links">
+                <button type="button" className="plain" onClick={() => setPanel('monter')}>Monter au Signal</button>
               </div>
-            </section>
-          )}
-
-          <section id="partenaires" className="block block--white">
-            <div className="wrap">
-              <h2>Ils nous aident</h2>
-              <p>Des communes, des commerces et des clubs rendent ce projet possible.</p>
-              <ul className="partners" role="list">
-                <li>Mairies</li><li>Commerces</li><li>Clubs</li><li>Entreprises</li>
-              </ul>
-              <p className="todo">Emplacements vides : aucun partenaire n'est encore engagé.</p>
-              <p>Vous voulez nous aider ? <a href="mailto:marine@surlestracesdedom.fr">Écrivez à Marine</a>.</p>
-            </div>
-          </section>
-
-          <section className="block">
-            <div className="wrap">
-              <h2>L'édition 2026</h2>
-              <p>L'an dernier, vous avez réuni <strong>{nf(BILAN_2026.dons)} €</strong> pour la recherche et parcouru <strong>{nf(BILAN_2026.km)} km</strong>. <a href="#2026">Revoir le parcours et les messages</a></p>
+              {phase !== 'avant' && (
+                <div className="side__messages">
+                  <div className="side__head">
+                    <h3>Derniers messages</h3>
+                    <button type="button" className="plain" onClick={() => setPanel('messages')}>Tout lire<span className="sr-only"> : messages</span></button>
+                  </div>
+                  <Latest messages={shared.slice(0, 8)} onPhoto={(m) => setPhoto({ m, back: null })} />
+                </div>
+              )}
             </div>
           </section>
         </main>
       )}
 
       <footer className="site-footer">
-        <p className="site-footer__main">Mai en Gris 2027. Les dons sont directement collectés par l'association Des Étoiles Dans La Mer - Vaincre Le Glioblastome</p>
-        <p className="site-footer__note">Site non-officiel, créé avec ♥ en hommage. <a href="#2026">Édition 2026</a> · <a href="/mentions-legales.html">Mentions légales et données personnelles</a></p>
+        <p className="site-footer__main">Les dons vont directement à l'association Des Étoiles Dans La Mer - Vaincre Le Glioblastome.</p>
+        <p className="site-footer__note">
+          <a href="#2026">Édition 2026</a> · <a href="mailto:marine@surlestracesdedom.fr">Devenir partenaire</a> · <a href="mailto:marine@surlestracesdedom.fr">Nous écrire</a> · <a href="/mentions-legales.html">Mentions légales</a>
+        </p>
       </footer>
 
-      <aside className="demo" aria-label="Réglages de l'aperçu">
-        <strong>Aperçu</strong>
+      <aside aria-label="Réglages de l'aperçu"><details className="demo">
+        <summary>Réglages de l'aperçu</summary>
         <label>Moment{' '}
           <select value={phase} onChange={(e) => setPhase(e.target.value)}>
             <option value="avant">Avant mai</option>
@@ -188,8 +139,30 @@ export default function App2027() {
           </label>
         )}
         <span>Chiffres inventés</span>
-      </aside>
+      </details></aside>
 
+      {panel === 'monter' && (
+        <Panel title="Monter au Signal" onClose={() => setPanel(null)}><Routes /></Panel>
+      )}
+      {panel === 'messages' && (
+        <Panel title="Vos messages" onClose={() => setPanel(null)}>
+          <ul className="feed" role="list">
+            {shared.map((m) => (
+              <li key={m.id}>
+                <SignalStar type={m.dedie ? 'dedie' : m.type} />
+                <div>
+                  <p><strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}</p>
+                  {m.message && <p>{m.message}</p>}
+                  {m.photo && <PhotoButton m={m} onClick={() => { setPanel(null); setPhoto({ m, back: 'messages' }) }} />}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+      {photo && (
+        <PhotoView m={photo.m} onClose={() => { setPhoto(null); setPanel(photo.back) }} />
+      )}
       {showForm && <SignalForm litCount={litCount} dedications={gifts} onClose={() => setShowForm(false)} onAdd={(a) => setAdded((l) => [...l, a])} />}
       {star?.photo && <GiftSheet star={star} gifts={gifts} onNavigate={setStar} onClose={() => setStar(null)} />}
       {star && !star.photo && <StarDialog star={star} signals={signals} onClose={() => setStar(null)} />}
@@ -202,29 +175,147 @@ export default function App2027() {
 
 const noDonationYet = () => window.alert("Aperçu : le lien vers la collecte 2027 n'existe pas encore.")
 
+function Gauge({ value }) {
+  return <div className="gauge" aria-hidden="true"><span style={{ width: `${Math.min(100, value * 100)}%` }} /></div>
+}
+
+function toChallenge(e) {
+  e.preventDefault()
+  document.getElementById('defi').scrollIntoView()
+}
+
+function PhotoButton({ m, onClick }) {
+  return (
+    <button type="button" className="photo-btn" onClick={onClick}>
+      <span className="sr-only">Agrandir la photo de {m.prenom} : </span>
+      <img src={m.photo} alt={m.photoAlt || 'sans description'} />
+    </button>
+  )
+}
+
+/** Derniers messages. Ceux qui ne tiennent pas en entier sont cachés, aussi pour le clavier. */
+function Latest({ messages, onPhoto }) {
+  const list = useRef(null)
+  useEffect(() => {
+    const box = list.current
+    const observer = new ResizeObserver(() => {
+      const { right, bottom } = box.getBoundingClientRect()
+      for (const li of box.children) {
+        const r = li.getBoundingClientRect()
+        li.style.visibility = r.left > right - 5 || r.bottom > bottom + 1 ? 'hidden' : ''
+      }
+    })
+    observer.observe(box)
+    for (const li of box.children) observer.observe(li)
+    return () => observer.disconnect()
+  }, [messages.length])
+  return (
+    <ul className="latest" role="list" ref={list}>
+      {messages.map((m) => (
+        <li key={m.id}>
+          {m.photo && <PhotoButton m={m} onClick={() => onPhoto(m)} />}
+          <div>
+            <strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}
+            <p>{m.message || m.lieu}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function PhotoView({ m, onClose }) {
+  return (
+    <Dialog labelledBy="photo-title" onClose={onClose}>
+      <div className="addkm-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+        <div className="addkm-modal photo-view">
+          <button type="button" className="addkm-close" onClick={onClose} aria-label="Fermer">×</button>
+          <img src={m.photo} alt={m.photoAlt || 'Photo sans description'} />
+          <div className="photo-view__text">
+            <h2 id="photo-title" tabIndex={-1} data-dialog-focus>{m.prenom}{m.dedie && `, pour ${m.dedie}`}</h2>
+            {m.lieu && <p>{m.lieu}</p>}
+            {m.message && <p>{m.message}</p>}
+          </div>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function Panel({ title, onClose, children }) {
+  return (
+    <Dialog labelledBy="panel-title" onClose={onClose}>
+      <div className="addkm-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+        <div className="addkm-modal panel">
+          <button type="button" className="addkm-close" onClick={onClose} aria-label="Fermer">×</button>
+          <h2 id="panel-title" tabIndex={-1} data-dialog-focus>{title}</h2>
+          {children}
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
 /** Même présentation qu'en 2026, avec la cause en premier et en plus grand. */
-function Hero() {
+const SLIDE_TIME = 12000 // le temps de lire un volet
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function Hero({ raised }) {
+  // Sur téléphone, les deux moitiés sont des volets à faire glisser
+  const slides = useRef(null)
+  const [slide, setSlide] = useState(0)
+  const [playing, setPlaying] = useState(() => !calm().matches)
+  const show = (i) => slides.current.scrollTo({ left: i * slides.current.clientWidth, behavior: calm().matches ? 'auto' : 'smooth' })
+  const stop = () => setPlaying(false)
+
+  // S'arrête aussi si la personne demande moins d'animations pendant sa visite
+  useEffect(() => {
+    const query = calm()
+    const onChange = () => query.matches && setPlaying(false)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = setInterval(() => {
+      const box = slides.current
+      const oneByOne = box.scrollWidth > box.clientWidth + 10 // volets : téléphone seulement
+      if (oneByOne && !document.hidden && box.getBoundingClientRect().bottom > 200) show(slide === 0 ? 1 : 0)
+    }, SLIDE_TIME)
+    return () => clearInterval(timer)
+  }, [playing, slide])
+
   return (
     <section className="hero-wrapper">
-      <div className="hero-split">
+      <div className="hero-tabs">
+        {['La cause', 'Dom'].map((t, i) => (
+          <button key={t} type="button" aria-pressed={slide === i} onClick={() => { stop(); show(i) }}>{t}</button>
+        ))}
+        <button type="button" className="hero-tabs__play" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Arrêter le défilement' : 'Lancer le défilement'}>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d={playing ? 'M5 3h4v14H5zM11 3h4v14h-4z' : 'M5 3l12 7-12 7z'} fill="currentColor" /></svg>
+        </button>
+      </div>
+      <div className="hero-split" ref={slides} onPointerDown={stop} onFocus={stop} onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         <div className="hero-split__content">
           <div className="hero-assoc cause">
-            <p className="hero-assoc__tag">Mai en Gris · Mai 2027</p>
             <h1 className="cause__title">Financer la recherche contre le glioblastome</h1>
-            <p className="hero-assoc__org">Avec l'association Des Étoiles Dans La Mer</p>
-            <p className="hero-assoc__desc">
-              Ce cancer du cerveau ne se vaincra que par la science. Votre don finance directement les chercheurs
-              qui travaillent chaque jour pour offrir un futur aux malades et à leurs familles.{' '}
-              <strong>C'est là que se gagne le vrai combat.</strong>
-            </p>
+            <p className="hero-assoc__desc">Ce cancer du cerveau ne se vaincra que par la science.</p>
+            <div className="cause__goal">
+              {raised === null
+                ? <p><strong>{nf(OBJECTIF_DONS)} €</strong> à réunir en mai 2027</p>
+                : <><p><strong>{nf(raised)} €</strong> récoltés sur {nf(OBJECTIF_DONS)} €</p><Gauge value={raised / OBJECTIF_DONS} /></>}
+            </div>
             <button type="button" className="cause__donate" onClick={noDonationYet}>Faire un don →</button>
-            <div className="hero-assoc__tax">
-              <p className="hero-assoc__tax-label">Après déduction fiscale (66 %)</p>
-              <ul className="hero-assoc__tax-list cause__tax" role="list">
-                <li><span>150 €</span> vous revient à <strong>51 €</strong></li>
-                <li><span>100 €</span> vous revient à <strong>34 €</strong></li>
-                <li><span>50 €</span> vous revient à <strong>17 €</strong></li>
+            <p className="cause__tax">Un don de <strong>100 €</strong> vous revient à <strong>34 €</strong> après impôt.</p>
+            <p><a href={ASSOCIATION_URL}>Découvrir l'association et la maladie</a></p>
+            <div className="impact">
+              <h2>En 2026, grâce à vous</h2>
+              <ul role="list">
+                <li><strong>{nf(BILAN_2026.dons)} €</strong> réunis ensemble</li>
+                <li><strong>{nf(BILAN_2026.km)} km</strong> pour Dom</li>
               </ul>
+              <p>Vos dons ont aidé à financer l'un des 16 projets de recherche soutenus par l'association. <a href={PROJETS_2026_URL}>Voir les projets</a></p>
             </div>
           </div>
         </div>
@@ -237,67 +328,33 @@ function Hero() {
               de la Sainté Lyon à l'UTMB. Il rêvait de la Diagonale des Fous. Un glioblastome l'a emporté
               avant qu'il puisse la courir.
             </p>
+            <p className="hero__intro">
+              En mai, nous montons sur un point haut pour lui, et nous rallumons ensemble le ciel de ses courses.
+            </p>
             <p className="hero__contribute">
               Vous avez des photos ou des anecdotes à partager ?{' '}
               <a href="mailto:marine@surlestracesdedom.fr">Contactez la famille Chaput</a>, on les ajoutera avec plaisir.
             </p>
+            <a className="see-challenge" href="#defi" onClick={toChallenge}>Voir le défi ↓</a>
           </div>
           <div className="hero__portrait-frame">
             <img src="/dom_chaput.jpeg" alt={photoAlt('/dom_chaput.jpeg', 'Dominique Chaput')} className="hero__portrait" />
           </div>
         </div>
       </div>
-    </section>
-  )
-}
-
-function Stats({ phase, signals, onAdd }) {
-  const dons = phase === 'avant' ? BILAN_2026.dons : signals * 27
-  return (
-    <>
-      <div className="stats-header-wave" aria-hidden="true">
-        <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
-          <path d="M0,0 C300,38 480,2 720,22 C960,40 1140,2 1440,0 L1440,40 L0,40 Z" fill="#1D2B52" />
-          <path d="M0,0 C300,38 480,2 720,22 C960,40 1140,2 1440,0" fill="none" stroke="white" strokeWidth="1.2" opacity="0.4" />
-        </svg>
-      </div>
-      <div className="stats-header stats-header--stuck">
-        <div className="stats-block stats-block--left">
-          {phase === 'pendant' ? (
-            <>
-              <button type="button" className="stats-action__btn stats-action__btn--donate" onClick={noDonationYet}>Faire un don →</button>
-              <button type="button" className="stats-action__btn stats-action__btn--km" onClick={onAdd}>Allumer mon Signal →</button>
-            </>
-          ) : <a className="stats-action__btn stats-action__btn--donate" href="#2026">Revoir 2026 →</a>}
-        </div>
-        <div className="stats-block stats-block--center">
-          <span className="stats-km__label">{phase === 'avant' ? 'Versés en 2026' : 'Versés à la recherche'}</span>
-          <span className="stats-km__value">{nf(dons)} €</span>
-        </div>
-        <div className="stats-block stats-block--right">
-          <span className="stats-km__label">{phase === 'avant' ? 'Prochain défi' : 'Signaux allumés'}</span>
-          <span className="stats-km__value">{phase === 'avant' ? '1er mai 2027' : `${signals} / ${GOAL}`}</span>
-          {phase !== 'avant' && <div className="stats-km__bar"><div className="stats-km__bar-fill" style={{ width: `${Math.min(100, (signals / GOAL) * 100)}%` }} /></div>}
-        </div>
-      </div>
-    </>
-  )
-}
-
-function LastStar({ race, next, missing, onOpen }) {
-  const photo = race.photos[0]
-  return (
-    <section className="block block--white">
-      <div className={`wrap last${photo ? '' : ' last--text'}`}>
-        {photo && <img src={photo} alt={photoAlt(photo, `Photo de la course ${race.name}`)} />}
-        <div>
-          <p className="last__tag">Dernière étoile rallumée</p>
-          <h2>{race.name}</h2>
-          <p className="last__meta">{race.isDream && 'Le rêve de Dom · '}{race.distance_km} km</p>
-          {race.anecdote && <div className="last__story"><Markdown text={race.anecdote.split('\n\n')[0]} /></div>}
-          <button type="button" className="btn btn--navy" onClick={onOpen}>Voir cette course</button>
-          {next && <p className="last__next">Encore <strong>{missing} {missing > 1 ? 'Signaux' : 'Signal'}</strong> pour rallumer {next.isDream ? 'la dernière étoile, ' : ''}{next.name}.</p>}
-        </div>
+      <div className="support">
+        {SOUTIENS.map((g) => (
+          <section key={g.titre} aria-label={`${g.titre} qui nous soutiennent`}>
+            <h2>{g.titre}</h2>
+            <ul role="list">
+              {g.liste.map((p) => (
+                <li key={p.nom}><a href={p.url}>{p.logo ? <img src={p.logo} alt={p.nom} /> : p.nom}</a></li>
+              ))}
+              {g.liste.length === 0 && Array.from({ length: g.places }, (_, i) => <li key={i} className="support__free">{g.libre}</li>)}
+            </ul>
+          </section>
+        ))}
+        <a className="support__join" href="mailto:marine@surlestracesdedom.fr">Nous soutenir</a>
       </div>
     </section>
   )
@@ -312,24 +369,18 @@ function Routes() {
     }).catch(() => {})
   }, [])
   return (
-    <section className="block block--white">
-      <div className="wrap">
-        <h2>Monter sur ses traces</h2>
-        <p>Trois sorties que Dom a vraiment faites en passant par le Signal de Saint-André.</p>
-        <div className="routes">
-          {ROUTES.map((r) => (
-            <article key={r.date}>
-              <Trace points={tracks[r.date]} />
-              <p className="routes__level">{r.niveau}</p>
-              <h3>Au départ de {r.depart}</h3>
-              <p className="routes__km">{r.km} km</p>
-              <p>{r.note ? <>« {r.note} »<br /></> : null}<span className="routes__date">Sortie de Dom, {r.jour}</span></p>
-            </article>
-          ))}
-        </div>
-        <p className="todo">À refaire à pied avant de publier : les chemins ont pu changer.</p>
-      </div>
-    </section>
+    <>
+      <p>Trois sorties de Dom. Au sommet, une boîte, des pins et le code.</p>
+      <ul className="routes" role="list">
+        {ROUTES.map((r) => (
+          <li key={r.date}>
+            <Trace points={tracks[r.date]} />
+            <p><strong>{r.km} km</strong><br />depuis {r.depart}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="todo">Aperçu : parcours à refaire à pied avant de publier.</p>
+    </>
   )
 }
 

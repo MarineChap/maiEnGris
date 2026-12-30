@@ -15,10 +15,13 @@ export const ROUTES = [
 
 // Messages inventés, seulement pour voir la mise en page
 export const EXEMPLES = [
-  { id: 'e1', prenom: 'Exemple A', type: 'or', lieu: 'Signal de Saint-André', km: 9.7, message: 'Montée au lever du soleil. La boîte est bien là !' },
-  { id: 'e2', prenom: 'Exemple B', type: 'bleu', lieu: 'Un phare en Bretagne', km: 4, message: '' },
+  { id: 'e1', prenom: 'Exemple A', type: 'or', lieu: 'Signal de Saint-André', km: 9.7, message: 'Montée au lever du soleil. La boîte est bien là !', photo: '/photos/trail_glieres.jpg', photoAlt: 'Des sapins et des sommets rocheux émergent des nuages' },
+  { id: 'e2', prenom: 'Exemple B', type: 'bleu', lieu: 'Un phare en Bretagne', km: 4, message: '', photo: '/photos/beaufortain_3.jpg', photoAlt: 'Un lac de montagne turquoise entouré de sapins et de sommets' },
   { id: 'e3', prenom: 'Exemple C', type: 'bleu', lieu: 'Une colline près de Lille', km: 6, message: 'Pour toi, qui ne peux pas monter cette année.', dedie: 'Prénom' },
   { id: 'e4', prenom: 'Exemple D', type: null, lieu: null, km: 12, message: 'Pas de sommet, mais des kilomètres.' },
+  { id: 'e5', prenom: 'Exemple E', type: 'or', lieu: 'Signal de Saint-André', km: 15, message: 'Partis de Chaussan avec les enfants. Une belle journée.', photo: '/photos/nicolet_revard.png', photoAlt: 'Une croix au bord d’une falaise, au-dessus de la vallée' },
+  { id: 'e6', prenom: 'Exemple F', type: 'bleu', lieu: 'Un col', km: 11, message: 'Une étoile de plus dans son ciel.' },
+  { id: 'e7', prenom: 'Exemple G', type: 'or', lieu: 'Signal de Saint-André', km: 34, message: 'Le grand parcours, en pensant à lui.' },
 ]
 
 // Étoiles dédiées inventées, placées au hasard
@@ -37,3 +40,17 @@ for (let i = 0; i < 80; i++) {
     ...randomFree(DEDICACES, () => rnd(seed++)),
   })
 }
+
+// Soutiens affichés sur le premier écran. Ajouter seulement ceux qui ont dit oui :
+// { nom: 'Mairie de …', logo: '/partenaires/….svg', url: 'https://…' }
+// Tant qu'une liste est vide, l'aperçu montre des emplacements libres.
+export const SOUTIENS = [
+  { titre: 'Les communes', liste: [], libre: 'Votre commune', places: 3 },
+  { titre: 'Les sponsors', liste: [], libre: 'Votre entreprise', places: 3 },
+]
+
+// Objectif de la collecte 2027, en euros
+export const OBJECTIF_DONS = 5000
+
+// Annonce de l'association, 27 juin 2026 : 400 000 € pour 16 projets, dont PrimMed (Centre Léon Bérard, Lyon)
+export const PROJETS_2026_URL = 'https://desetoilesdanslamer-vaincreleglioblastome.fr/evenement/2026-400-000eur-reverses-a-des-projets-innovants'

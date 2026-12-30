@@ -3,9 +3,12 @@ import { DOM_STARS, DUST, H, HILLS, HOMES, LINES, SIGNAL_X, SIGNAL_Y, SPARK, STA
 
 const HILL_COLORS = ['#2b4170', '#223560', '#1a2a50', '#132142', '#0d1833']
 // Villages nommés sur le dessin ; les autres ont seulement leurs lumières
-const NAMED = ['Saint-André-la-Côte', 'Taluyers', 'Mornant', 'Chaussan', 'Rontalon', 'Thurins', 'Messimy', 'Riverie', 'Yzeron', 'Chabanière', 'Brindas']
+const NAMED = ['Saint-André-la-Côte', 'Taluyers', 'Orliénas', 'Mornant', 'Chaussan', 'Rontalon', 'Thurins', 'Messimy', 'Riverie', 'Yzeron', 'Chabanière', 'Brindas']
 
-export default function NightSky({ litCount, signals, dedications, onSelect }) {
+// Noms cachés sur téléphone, où les lettres doivent être plus grandes
+const SMALL = ['Riverie', 'Chaussan', 'Rontalon', 'Messimy', 'Chabanière', 'Brindas']
+
+export default function NightSky({ litCount, signals, dedications, onSelect, onSummit }) {
   // Les étoiles de Dom, puis celles que les participants ont ajoutées
   const stars = useMemo(() => [
     ...DOM_STARS.map((s) => ({ ...s, id: s.race.id, lit: s.rank < litCount })),
@@ -25,12 +28,13 @@ export default function NightSky({ litCount, signals, dedications, onSelect }) {
     return () => window.removeEventListener('keydown', hide)
   }, [])
 
-  // Sur téléphone, le ciel est plus large que l'écran : on montre la dernière étoile rallumée
+  // Sur téléphone, le ciel est un panorama : on commence sur le Signal
   useEffect(() => {
     const box = boxRef.current
-    const star = DOM_STARS.find((s) => s.rank === Math.max(0, litCount - 1))
-    box.scrollLeft = (star.x / W) * box.scrollWidth - box.clientWidth / 2
-  }, [litCount])
+    box.scrollLeft = (SIGNAL_X / W) * box.scrollWidth - box.clientWidth / 2
+  }, [])
+
+  const slide = (dir) => boxRef.current.scrollBy({ left: dir * boxRef.current.clientWidth * 0.7, behavior: 'smooth' })
 
   function onKey(e, i) {
     const to = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: stars.length - 1 }[e.key]
@@ -52,13 +56,14 @@ export default function NightSky({ litCount, signals, dedications, onSelect }) {
       <svg
         ref={svgRef}
         className="sky__svg"
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 -56 ${W} ${H + 92}`}
+        preserveAspectRatio="xMidYMax meet"
         role="toolbar"
         aria-label="Le ciel : une étoile par course de Dominique, puis les étoiles dédiées"
         aria-describedby="sky-help"
       >
         <defs>
-          <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="night" gradientUnits="userSpaceOnUse" x1="0" y1="-56" x2="0" y2={H}>
             <stop offset="0" stopColor="#0b1230" />
             <stop offset="0.55" stopColor="#1D2B52" />
             <stop offset="0.86" stopColor="#3f5f8f" />
@@ -77,7 +82,7 @@ export default function NightSky({ litCount, signals, dedications, onSelect }) {
         </defs>
 
         <g aria-hidden="true">
-          <rect width={W} height={H} fill="url(#night)" />
+          <rect x={-W} y="-900" width={3 * W} height="1800" fill="url(#night)" />
           {DUST.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#fff" opacity={d.o} />)}
           <path d={LINES} fill="none" stroke="#A0DDF3" strokeWidth="0.7" opacity="0.11" />
           {HILLS.map((d, i) => <path key={i} d={d} fill={HILL_COLORS[i]} />)}
@@ -92,9 +97,9 @@ export default function NightSky({ litCount, signals, dedications, onSelect }) {
             // Saint-André est juste sous le sommet : son nom va à gauche, hors des lumières dorées
             v.nom === 'Saint-André-la-Côte'
               ? <text key={v.nom} x={v.x - 20} y={v.y + 12} textAnchor="end" className="sky__village">{v.nom}</text>
-              : <text key={v.nom} x={v.x} y={v.y + 17} textAnchor="middle" className="sky__village">{v.nom}</text>
+              : <text key={v.nom} x={v.x} y={v.y + 17} textAnchor="middle" className={`sky__village${SMALL.includes(v.nom) ? ' sky__village--small' : ''}`}>{v.nom}</text>
           ))}
-          <g transform={`translate(${SIGNAL_X},${SIGNAL_Y})`}>
+          <g className="sky__summit" transform={`translate(${SIGNAL_X},${SIGNAL_Y})`} onClick={onSummit}>
             <path d="M0,0 V-16" stroke="#fff" strokeWidth="1.6" />
             <circle cy="-18" r="3.2" fill="#FFD700" />
             <text y="-29" textAnchor="middle" className="sky__place">Signal de Saint-André, 934 m</text>
@@ -122,7 +127,7 @@ export default function NightSky({ litCount, signals, dedications, onSelect }) {
               }}
               onBlur={() => { setShownId(null); setKeyboard(false) }}
             >
-              <circle r={Math.max(13, 13 * s)} fill="transparent" />
+              <circle className="star__hit" r={Math.max(13, 13 * s)} fill="transparent" />
               {lit && <circle className="star__halo" r={26 * s} fill={race ? 'url(#halo)' : 'url(#halo-gift)'} />}
               <path className="star__shape" d={race ? STAR : SPARK} transform={`scale(${s.toFixed(2)})`} />
               <g className="star__ring"><circle r={9 + 9 * s} fill="none" stroke="#fff" strokeWidth="2.5" /></g>
@@ -133,6 +138,8 @@ export default function NightSky({ litCount, signals, dedications, onSelect }) {
         {shown && <StarLabel star={shown} />}
       </svg>
     </div>
+      <button type="button" className="sky__slide sky__slide--left" onClick={() => slide(-1)} aria-label="Voir le ciel à gauche">‹</button>
+      <button type="button" className="sky__slide sky__slide--right" onClick={() => slide(1)} aria-label="Voir le ciel à droite">›</button>
       <p id="sky-help" className={keyboard ? 'sky__help is-visible' : 'sky__help'}>
         Flèches gauche et droite : changer d'étoile. Entrée : ouvrir l'étoile.
       </p>

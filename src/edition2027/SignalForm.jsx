@@ -103,7 +103,7 @@ export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
                     <label className="gift__check">
                       <input type="checkbox" checked={gift} onChange={(e) => { setGift(e.target.checked); setError(null) }} />
                       <SignalStar type="dedie" />
-                      <span><strong>Je dédie ce Signal à quelqu'un</strong><span>Une nouvelle étoile naît dans le ciel, à son nom. Avec une photo et un texte, elle aura sa propre fiche.</span></span>
+                      <span><strong>Je dédie ce Signal à quelqu'un</strong><span>Une étoile à son nom, à la place de votre choix.</span></span>
                     </label>
                     {gift && (
                       <>
