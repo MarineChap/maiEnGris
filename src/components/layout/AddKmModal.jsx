@@ -14,6 +14,7 @@ export default function AddKmModal({ onClose, onSuccess }) {
   const [message, setMessage] = useState('')
   const [photo, setPhoto] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
+  const [preparing, setPreparing] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [submitted, setSubmitted] = useState(false)
@@ -21,17 +22,21 @@ export default function AddKmModal({ onClose, onSuccess }) {
 
   async function handlePhotoChange(e) {
     const original = e.target.files?.[0]
-    if (!original) return
+    if (!original || preparing) return
     if (original.size > 20 * 1024 * 1024) {
       setError({ field: 'photo', text: 'La photo ne doit pas dépasser 20 Mo.' })
       return
     }
     let file
+    setError(null)
+    setPreparing(true)
     try {
       file = await preparePhoto(original)
     } catch {
-      setError({ field: 'photo', text: "Cette photo n'a pas pu être lue. Choisissez une image JPG ou PNG." })
+      setError({ field: 'photo', text: "Cette photo n'a pas pu être lue. Choisissez une image JPG, PNG ou HEIC." })
       return
+    } finally {
+      setPreparing(false)
     }
     setPhoto(file)
     setPhotoPreview(URL.createObjectURL(file))
@@ -253,13 +258,14 @@ export default function AddKmModal({ onClose, onSuccess }) {
                       <input
                         id="addkm-photo"
                         type="file"
-                        accept="image/*"
+                        accept="image/*,.heic,.heif"
                         className="addkm-photo-upload__input"
                         aria-describedby={error?.field === 'photo' ? 'addkm-error' : undefined}
                         onChange={handlePhotoChange}
                       />
                     </label>
                   )}
+                  <span role="status" className="addkm-photo-status">{preparing ? 'Préparation de la photo…' : ''}</span>
                 </div>
 
                 <p className="addkm-privacy">
@@ -269,8 +275,8 @@ export default function AddKmModal({ onClose, onSuccess }) {
 
                 {error && <p id="addkm-error" className="addkm-error" role="alert">{error.text}</p>}
 
-                <button className="addkm-btn" type="submit" disabled={loading}>
-                  {loading ? 'Envoi…' : '+ Ajouter ces km'}
+                <button className="addkm-btn" type="submit" disabled={loading || preparing}>
+                  {loading ? 'Envoi…' : preparing ? 'Préparation de la photo…' : '+ Ajouter ces km'}
                 </button>
               </form>
             </motion.div>
