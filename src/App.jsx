@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import SiteHeader from './components/layout/SiteHeader'
 import HeroSection from './components/layout/HeroSection'
 import SiteFooter from './components/layout/SiteFooter'
@@ -13,13 +13,14 @@ import { supabase } from './lib/supabase'
 
 const POLL_MS = 60_000
 
-export default function App() {
+// initial : totaux lus pendant la construction du site (voir scripts/prerender.mjs)
+export default function App({ initial }) {
   const [showAddKm, setShowAddKm] = useState(false)
   const [showAllKms, setShowAllKms] = useState(false)
-  const [totalDonations, setTotalDonations] = useState(null)
-  const [dbKm, setDbKm] = useState(0)
+  const [totalDonations, setTotalDonations] = useState(initial?.amount ?? null)
+  const [dbKm, setDbKm] = useState(initial?.totalKm ?? 0)
   const [contributions, setContributions] = useState([])
-  const [contributionsCount, setContributionsCount] = useState(0)
+  const [contributionsCount, setContributionsCount] = useState(initial?.count ?? 0)
   const fetchAll = useCallback(async () => {
     try {
       const { totalKm, count } = await getStats()
@@ -68,10 +69,11 @@ export default function App() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#contenu">Aller au contenu</a>
       <SiteHeader />
       <UpdateBanner />
-      <main>
+      <main id="contenu" tabIndex={-1}>
         <HeroSection />
         <RaceMountainPath
           races={RACES}
@@ -104,6 +106,6 @@ export default function App() {
           />
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   )
 }

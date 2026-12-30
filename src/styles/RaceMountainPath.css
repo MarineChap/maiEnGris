@@ -40,12 +40,18 @@
 /* ─── Milestone hover labels ─────────────────────────────────── */
 .milestone-g .milestone-label {
   opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
   transition: opacity 0.15s ease;
 }
 
 .milestone-g:hover .milestone-label {
   opacity: 1;
+  visibility: visible;
+}
+
+.labels-off .milestone-g:hover .milestone-label {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* ─── Birthday stars (23 mai uniquement) ────────────────────── */

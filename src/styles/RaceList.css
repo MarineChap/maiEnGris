@@ -1,0 +1,19 @@
+.race-list { padding: 8px 48px 56px; color: var(--color-navy); }
+.race-list__title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.race-list__intro { margin: 6px 0 20px; line-height: 1.6; }
+.race-list__years { columns: 3 300px; column-gap: 28px; }
+.race-list__year { margin-bottom: 18px; }
+.race-list__year h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; break-after: avoid; }
+.race-list__year ul { list-style: none; display: grid; gap: 6px; }
+.race-list__year li { break-inside: avoid; }
+.race-list details { background: var(--color-white); border: 1px solid rgba(29, 43, 82, 0.15); border-radius: var(--radius-md); }
+.race-list summary { padding: 10px 14px; cursor: pointer; font-size: 0.92rem; line-height: 1.4; border-radius: var(--radius-md); }
+.race-list summary:hover { background: #eaf6fb; }
+.race-list__name { font-weight: 600; }
+.race-list__km { white-space: nowrap; }
+.race-list__body { padding: 4px 14px 14px; font-size: 0.92rem; line-height: 1.65; overflow-wrap: anywhere; }
+.race-list__body p, .race-list__body ul { margin-bottom: 8px; }
+.race-list__body ul { list-style: disc; padding-left: 1.2em; display: block; }
+.race-list__meta { font-size: 0.85rem; font-weight: 600; color: var(--color-sky-text); }
+.race-list__open { font: inherit; font-weight: 700; padding: 8px 14px; border: 0; border-radius: var(--radius-md); background: var(--color-navy); color: var(--color-white); cursor: pointer; }
+@media (max-width: 768px) { .race-list { padding: 8px 16px 40px; } }

@@ -9,7 +9,9 @@ CREATE TABLE contributions (
   created_at timestamptz DEFAULT now()             NOT NULL,
   prenom     text,
   km         numeric     NOT NULL CHECK (km > 0),
-  message    text        CHECK (char_length(message) <= 280)
+  message    text        CHECK (char_length(message) <= 280),
+  photo_url  text,
+  denivele   numeric
 );
 
 -- 2. Row Level Security
@@ -69,7 +71,7 @@ INSERT INTO settings (key, value) VALUES ('alvarum_amount', '0 €')
   ON CONFLICT (key) DO NOTHING;
 
 -- Fonction SECURITY DEFINER : permet à l'Edge Function de faire l'upsert
--- même avec la clé anon, sans ouvrir le RLS en écriture
+-- sans ouvrir le RLS en écriture
 CREATE OR REPLACE FUNCTION set_alvarum_amount(p_amount text)
 RETURNS void AS $$
 BEGIN
@@ -80,8 +82,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Autoriser l'appel depuis les Edge Functions (anon + authenticated)
-GRANT EXECUTE ON FUNCTION set_alvarum_amount(text) TO anon, authenticated;
+-- Réserver l'appel à l'Edge Function (clé service_role), jamais aux visiteurs
+REVOKE EXECUTE ON FUNCTION set_alvarum_amount(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION set_alvarum_amount(text) TO service_role;
 
 -- ============================================================
 -- 5. Cron — appel Edge Function scrape-alvarum toutes les heures

@@ -4,8 +4,9 @@
   --color-navy: #1D2B52;
   --color-sky: #A0DDF3;
   --color-sky-dark: #7bcce8;
+  --color-sky-text: #1b6f8f; /* bleu lisible sur fond clair */
   --color-locked: #E0E0E0;
-  --color-locked-text: #999999;
+  --color-locked-text: #666666;
   --color-gold: #FFD700;
   --color-overlay: rgba(29, 43, 82, 0.72);
   --font-primary: 'Inter', 'Segoe UI', system-ui, sans-serif;
@@ -28,6 +29,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 170px; /* garde l'élément sélectionné hors de l'en-tête fixe */
 }
 
 body {
@@ -36,4 +38,44 @@ body {
   color: var(--color-navy);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+q { quotes: '«\00a0' '\00a0»'; }
+
+/* Sélection au clavier : deux tons, visible sur fond clair comme foncé */
+:focus-visible {
+  outline: 2px solid var(--color-white);
+  box-shadow: 0 0 0 4px var(--color-navy);
+}
+main:focus,
+h2[tabindex='-1']:focus { outline: none; box-shadow: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 12px 18px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+.skip-link:not(:focus) { transform: translateY(-200%); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

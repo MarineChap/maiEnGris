@@ -1,8 +1,7 @@
 /* ─── Overlay ─────────────────────────────────────────────── */
 .akp-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
+  position: relative;
+  height: 100%;
   display: flex;
   justify-content: flex-end;
 }
@@ -47,14 +46,14 @@
 
 .akp-header__sub {
   margin-top: 4px;
-  color: rgba(160, 221, 243, 0.65);
+  color: rgba(160, 221, 243, 0.9);
   font-size: 0.8rem;
 }
 
 .akp-close {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.75);
   cursor: pointer;
   padding: 4px;
   border-radius: 6px;
@@ -89,7 +88,7 @@
   align-items: center;
   gap: 14px;
   padding: 60px 0;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 0.9rem;
 }
 
@@ -108,7 +107,7 @@
 
 /* ─── Empty state ─────────────────────────────────────────── */
 .akp-empty {
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.75);
   text-align: center;
   padding: 60px 20px;
   font-size: 0.9rem;
@@ -188,13 +187,13 @@
 }
 
 .akp-entry__denivele {
-  color: rgba(160, 221, 243, 0.65);
+  color: rgba(160, 221, 243, 0.9);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .akp-entry__time {
-  color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 0.76rem;
   white-space: nowrap;
   margin-left: auto;
@@ -204,7 +203,7 @@
   margin-top: 6px;
   font-size: 0.82rem;
   font-style: italic;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.75);
   background: rgba(255, 255, 255, 0.04);
   border-left: 2px solid rgba(160, 221, 243, 0.3);
   padding: 4px 8px;
@@ -278,7 +277,7 @@
 }
 
 .akp-milestone__dist {
-  color: rgba(160, 221, 243, 0.6);
+  color: rgba(160, 221, 243, 0.9);
   font-size: 0.74rem;
 }
 
@@ -290,7 +289,7 @@
   margin-top: 28px;
   margin-left: -22px;
   padding: 10px 16px;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 0.82rem;
   font-style: italic;
 }
@@ -305,3 +304,5 @@
     display: none;
   }
 }
+
+.akp-timeline ul { list-style: none; }

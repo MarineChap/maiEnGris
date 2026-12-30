@@ -16,7 +16,7 @@
   gap: 16px;
   width: 100%;
   max-width: 900px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
 }
 
 .modal-nav-btn {
@@ -36,16 +36,16 @@
   box-shadow: var(--shadow-elevated);
   transition: background 0.15s, opacity 0.15s;
 }
-.modal-nav-btn:hover:not(:disabled) { background: var(--color-sky); color: var(--color-white); }
-.modal-nav-btn:disabled { opacity: 0.2; cursor: default; }
+.modal-nav-btn:hover:not([aria-disabled='true']) { background: var(--color-sky); }
+.modal-nav-btn[aria-disabled='true'] { opacity: 0.4; cursor: default; }
 
 .modal-card {
   background: var(--color-white);
   border-radius: var(--radius-xl);
   width: fit-content;
   max-width: min(820px, calc(100vw - 120px));
-  min-width: 320px;
-  max-height: calc(100vh - 64px);
+  min-width: min(320px, 100%);
+  max-height: calc(100dvh - 64px);
   overflow-y: auto;
   overflow-x: hidden;
   box-shadow: var(--shadow-elevated);
@@ -75,7 +75,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .modal-header__title {
@@ -88,9 +89,7 @@
 .modal-header__partial {
   font-size: 0.7rem;
   font-weight: 400;
-  opacity: 0.55;
-  white-space: nowrap;
-  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .modal-header__meta {
@@ -138,7 +137,7 @@
 
 .modal-photo-credit {
   font-size: 0.68rem;
-  color: rgba(100, 120, 150, 0.65);
+  color: #5b6275;
   font-style: italic;
   margin: 10px 0 0;
 }
@@ -163,7 +162,7 @@
 }
 
 .modal-gallery__arrow {
-  background: rgba(255,255,255,0.25);
+  background: rgba(0, 0, 0, 0.7);
   border: none;
   color: white;
   font-size: 1.4rem;
@@ -177,24 +176,16 @@
   backdrop-filter: blur(4px);
   transition: background 0.15s;
 }
-.modal-gallery__arrow:hover { background: rgba(255,255,255,0.45); }
+.modal-gallery__arrow:hover { background: #000; }
 
-.modal-gallery__dots {
-  display: flex;
-  gap: 6px;
+.modal-gallery__count {
+  color: var(--color-white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.7);
 }
-
-.modal-gallery__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255,255,255,0.5);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.15s;
-}
-.modal-gallery__dot--active { background: white; }
 
 .modal-gpx-large {
   background: var(--color-navy);
@@ -212,7 +203,7 @@
   justify-content: space-between;
   padding: 5px 16px 12px;
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.8);
   font-style: italic;
   letter-spacing: 0.04em;
 }
@@ -289,29 +280,24 @@
 }
 .gpx-partial-marker {
   cursor: default;
-  opacity: 0.7;
 }
 
 .modal-race-link {
   display: inline-block;
   margin-top: 14px;
-  color: var(--color-sky-dark, #3a7fb5);
+  color: var(--color-sky-text);
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
   border-bottom: 1px solid currentColor;
   transition: opacity 0.15s;
 }
-.modal-race-link:hover { opacity: 0.72; }
+.modal-race-link:hover { border-bottom-width: 2px; }
 
 /* ── Dream race modal ─────────────────────────────────────────────────── */
 
 .modal-backdrop--dream {
   background: rgba(8, 12, 30, 0.88);
-}
-
-.modal-card--dream {
-  overflow: visible;
 }
 
 .modal-header--dream {
@@ -340,7 +326,7 @@
 
 .modal-dream-subtitle {
   font-size: 0.78rem;
-  color: rgba(255, 215, 0, 0.65);
+  color: rgba(255, 215, 0, 0.9);
   letter-spacing: 0.04em;
 }
 
@@ -371,9 +357,9 @@
   position: absolute;
   color: #FFD700;
   font-size: 0.7rem;
-  opacity: 0;
-  animation: dreamStarFade 4s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 0.55s);
+  opacity: 0.7;
+  animation: dreamStarFade 2s ease-in-out backwards;
+  animation-delay: calc(var(--i) * 0.35s);
 }
 
 .modal-dream-star:nth-child(1)  { top: 18%; left: 8%; }
@@ -386,8 +372,8 @@
 .modal-dream-star:nth-child(8)  { top: 15%; left: 88%; font-size: 0.5rem; }
 
 @keyframes dreamStarFade {
-  0%, 100% { opacity: 0; transform: scale(0.7); }
-  50%       { opacity: 0.7; transform: scale(1); }
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 0.7; transform: scale(1); }
 }
 
 .modal-dream-landscape__content {
@@ -411,14 +397,14 @@
 
 .modal-dream-landscape__detail {
   font-size: 0.8rem;
-  color: rgba(255, 215, 0, 0.7);
+  color: rgba(255, 215, 0, 0.9);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .modal-dream-landscape__info {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.8);
   font-style: italic;
   letter-spacing: 0.04em;
 }
@@ -449,8 +435,8 @@
 }
 
 .modal-race-link--dream {
-  color: #B8860B;
-  border-bottom-color: #B8860B;
+  color: #7a5a00;
+  border-bottom-color: currentColor;
 }
 
 /* ── Race map (courses sans photo) ───────────────────────────────────── */
@@ -522,14 +508,13 @@
   align-items: center;
   gap: 6px;
   font-size: 0.78rem;
-  color: var(--color-navy);
-  opacity: 0.7;
+  color: #4a5268;
+  flex-wrap: wrap;
 }
 
 .training-card__days {
   font-weight: 700;
-  color: var(--color-sky-dark);
-  opacity: 1;
+  color: var(--color-sky-text);
 }
 
 .training-card__dot { opacity: 0.4; }
@@ -537,8 +522,7 @@
 .training-card__desc {
   font-size: 0.85rem;
   font-style: italic;
-  color: var(--color-navy);
-  opacity: 0.75;
+  color: #4a5268;
   line-height: 1.5;
   margin: 0;
 }
@@ -581,7 +565,7 @@
   .modal-nav-row {
     position: relative;
     gap: 0;
-    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
   }
 
   .modal-card {
@@ -599,10 +583,12 @@
   }
 
   .modal-nav-btn:first-child {
-    left: -8px;
+    left: -4px;
   }
 
   .modal-nav-btn:last-child {
-    right: -8px;
+    right: -4px;
   }
 }
+
+.modal-card { position: relative; }

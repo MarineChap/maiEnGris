@@ -22,14 +22,15 @@ export default function UpdateBanner() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div
+        <motion.aside
+          aria-label="Nouveauté"
           className="update-banner"
           initial={{ opacity: 0, y: -32 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -32 }}
           transition={{ type: 'spring', damping: 22, stiffness: 280 }}
         >
-          <span className="update-banner__icon">🗺️</span>
+          <span className="update-banner__icon" aria-hidden="true">🗺️</span>
           <p className="update-banner__text">
             <strong>Nouveauté —</strong> Les sorties d'entraînement de Dom sont maintenant visibles dans chaque étape, depuis 2015&nbsp;!
           </p>
@@ -40,7 +41,7 @@ export default function UpdateBanner() {
           >
             ×
           </button>
-        </motion.div>
+        </motion.aside>
       )}
     </AnimatePresence>
   )

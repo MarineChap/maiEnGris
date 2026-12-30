@@ -26,14 +26,14 @@ export default function RecentWalks({ contributions, totalCount, onSeeAll }) {
   return (
     <div className="recent-walks">
       <button
+        type="button"
         className={`recent-walks__toggle ${open ? 'is-open' : ''}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Afficher les balades récentes"
       >
-        <span className="recent-walks__icon">🏃</span>
+        <span className="recent-walks__icon" aria-hidden="true">🏃</span>
         <span className="recent-walks__label">
-          Balades récentes
+          Balades récentes{' '}
           <span className="recent-walks__count">{displayCount}</span>
         </span>
         <ChevronDown className="recent-walks__chevron" size={15} />
@@ -72,7 +72,7 @@ export default function RecentWalks({ contributions, totalCount, onSeeAll }) {
                       <img
                         className="recent-walks__photo"
                         src={c.photo_url}
-                        alt={`Photo de ${c.prenom || 'Anonyme'}`}
+                        alt={`Agrandir la photo envoyée par ${c.prenom || 'une personne anonyme'}`}
                         loading="lazy"
                       />
                     </a>
@@ -84,7 +84,7 @@ export default function RecentWalks({ contributions, totalCount, onSeeAll }) {
             <div className="recent-walks__footer">
               <button
                 className="recent-walks__see-all"
-                onClick={() => { setOpen(false); onSeeAll?.() }}
+                onClick={() => onSeeAll?.()}
               >
                 Voir les {displayCount} messages →
               </button>

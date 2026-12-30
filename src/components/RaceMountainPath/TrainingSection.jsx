@@ -52,12 +52,13 @@ export default function TrainingSection({ raceKey }) {
   return (
     <div className="training-section">
       <button
+        type="button"
         className="training-section__toggle"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
       >
         <span className="training-section__toggle-label">
-          Ses entraînements avant la course
+          Ses entraînements avant la course{' '}
           <span className="training-section__count">{trainings.length}</span>
         </span>
         <span className="training-section__chevron" aria-hidden="true">
@@ -67,28 +68,31 @@ export default function TrainingSection({ raceKey }) {
 
       {open && (
         <div className="training-card">
-          <div className="training-card__meta">
+          <div className="training-card__meta" role="status">
             <span className="training-card__days">{daysText}</span>
-            <span className="training-card__dot">·</span>
+            <span className="training-card__dot" aria-hidden="true">·</span>
             <span>{label}</span>
             {training.distanceKm > 0 && (
               <>
-                <span className="training-card__dot">·</span>
+                <span className="training-card__dot" aria-hidden="true">·</span>
                 <span>{training.distanceKm} km</span>
               </>
             )}
             {training.startVillage && (
               <>
-                <span className="training-card__dot">·</span>
+                <span className="training-card__dot" aria-hidden="true">·</span>
                 <span>depuis {training.startVillage}</span>
               </>
             )}
           </div>
 
           {training.description && (
-            <p className="training-card__desc">"{training.description}"</p>
+            <p className="training-card__desc"><q>{training.description}</q></p>
           )}
 
+          <p className="sr-only">
+            Carte du tracé GPS{training.startVillage ? `, au départ de ${training.startVillage}` : ''}{training.distanceKm > 0 ? `, ${training.distanceKm} km` : ''}.
+          </p>
           {mounted && (
             <div className="training-card__map-wrap">
               <Suspense fallback={<div className="training-card__map" />}>
@@ -98,8 +102,8 @@ export default function TrainingSection({ raceKey }) {
           )}
 
           {trainings.length > 1 && (
-            <button className="training-card__next" onClick={next}>
-              ↻ autre entraînement
+            <button type="button" className="training-card__next" onClick={next}>
+              <span aria-hidden="true">↻</span> Autre entraînement
             </button>
           )}
         </div>

@@ -68,8 +68,6 @@ export default function BirthdayStars({ runnerX = 500 }) {
         x,
         y,
         r: 3 + rand() * 5,
-        period: 15 + rand() * 15,
-        phaseOffset: rand(),
       }
     })
   }, [isBirthday, year, starCount])
@@ -81,7 +79,7 @@ export default function BirthdayStars({ runnerX = 500 }) {
   useEffect(() => {
     if (!isBirthday) return
     if (count >= starCount) return
-    const ms = count < switchAt ? 70 : 120
+    const ms = count < switchAt ? 50 : 100
     const timeout = setTimeout(() => setCount(c => c + 1), ms)
     return () => clearTimeout(timeout)
   }, [isBirthday, count, starCount, switchAt])
@@ -94,8 +92,8 @@ export default function BirthdayStars({ runnerX = 500 }) {
     <g>
       {stars.map((star, i) => {
         const delay = i < switchAt
-          ? i * 0.07
-          : switchAt * 0.07 + (i - switchAt) * 0.12
+          ? i * 0.05
+          : switchAt * 0.05 + (i - switchAt) * 0.1
 
         return (
         <motion.g
@@ -106,12 +104,10 @@ export default function BirthdayStars({ runnerX = 500 }) {
             transformBox: 'fill-box',
             transformOrigin: 'center',
           }}
-          animate={{ opacity: [0, 0.85, 0.2, 0.85], scale: [0, 1.1, 0.8, 1.1] }}
+          animate={{ opacity: [0, 0.85], scale: [0, 1.1] }}
           transition={{
             delay,
-            duration: star.period,
-            times: [0, 0.04, 0.50, 1.0],
-            repeat: Infinity,
+            duration: 0.6,
             ease: 'easeInOut',
           }}
         >

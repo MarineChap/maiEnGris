@@ -1,4 +1,4 @@
-import { useRef, useState, useLayoutEffect, useMemo } from 'react'
+import { useRef, useState, useEffect, useLayoutEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import MilestoneMarker from './MilestoneMarker'
 import BirthdayStars from './BirthdayStars'
@@ -35,6 +35,14 @@ export default function MountainSVG({
   const activeGroupRef = useRef(null) // the active marker DOM node
   const [markerPositions, setMarkerPositions] = useState([])
   const [runnerPos, setRunnerPos] = useState({ x: 0, y: 450 })
+
+  // Échap masque le nom affiché au survol ; il revient au survol suivant
+  const [labelsOff, setLabelsOff] = useState(false)
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') setLabelsOff(true) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const progress = Math.min(currentKm / finalPeakKm, 1)
 
@@ -135,13 +143,15 @@ export default function MountainSVG({
   }, [markerPositions, races, currentKm])
 
   return (
-    <div className="mountain-container" ref={containerRef}>
+    <div className={`mountain-container${labelsOff ? ' labels-off' : ''}`} ref={containerRef}>
       <svg
         ref={svgRef}
         viewBox="-5 -20 1035 535"
         xmlns="http://www.w3.org/2000/svg"
         className="mountain-svg"
-        aria-label="Parcours de trail de Dominique Chaput"
+        role="img"
+        aria-label="Le parcours de Dominique Chaput : un chemin qui monte vers un sommet, avec une étoile par course, de 2003 à la Diagonale des Fous, son rêve. Les courses sont dans la liste « Toutes ses courses »."
+        onMouseOver={(e) => { if (labelsOff && !e.target.closest('.milestone-g')) setLabelsOff(false) }}
         onClickCapture={handleSVGClick}
       >
         <defs>
@@ -229,11 +239,11 @@ export default function MountainSVG({
           <motion.circle r={16} fill="transparent" stroke="var(--color-sky)" strokeWidth={2}
             opacity={0.5}
             animate={{ scale: [1, 1.8, 1], opacity: [0.5, 0, 0.5] }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }} />
+            transition={{ duration: 2, repeat: 1, ease: 'easeInOut' }} />
           <circle r={12} fill="var(--color-white)" filter="url(#markerGlow)" />
           <motion.circle r={10} fill="var(--color-sky)" stroke="var(--color-white)" strokeWidth={2}
             animate={{ scale: [1, 1.15, 1] }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }} />
+            transition={{ duration: 1.2, repeat: 2, ease: 'easeInOut' }} />
           {nextRace && (() => {
             const remaining = (nextRace.cumulativeKm - currentKm).toLocaleString('fr-FR')
             const anchor = runnerPos.x < 120 ? 'start' : runnerPos.x > 880 ? 'end' : 'middle'

@@ -1,8 +1,16 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # Redirect all traffic to the dist folder
-    RewriteRule ^$ dist/ [L]
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Une seule adresse : sans www, et sans /dist/
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+    RewriteCond %{THE_REQUEST} \s/dist/
+    RewriteRule ^dist/(.*)$ /$1 [R=301,L]
+
+    # Tout vient du dossier dist : les fichiers du projet ne sont pas servis,
+    # et une adresse inconnue donne une vraie erreur 404
+    RewriteCond %{REQUEST_URI} !^/dist/
     RewriteRule ^(.*)$ dist/$1 [L]
 </IfModule>
+
+ErrorDocument 404 /404.html

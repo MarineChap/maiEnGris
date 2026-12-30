@@ -5,6 +5,7 @@ import MountainSVG from './MountainSVG'
 import MilestoneModal from './MilestoneModal'
 import ConfettiEffect from './ConfettiEffect'
 import RecentWalks from './RecentWalks'
+import RaceList from './RaceList'
 import '../../styles/RaceMountainPath.css'
 
 export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contributions, contributionsCount, finalPeakKm, totalDonations, onDonate, onAddKm, onSeeAll }) {
@@ -48,6 +49,7 @@ export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contr
         onAddKm={onAddKm}
       />
 
+      <h2 className="sr-only">Le parcours</h2>
       <div className="rmp-svg-wrapper">
         <MountainSVG
           races={races}
@@ -62,10 +64,12 @@ export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contr
         <RecentWalks contributions={contributions} totalCount={contributionsCount} onSeeAll={onSeeAll} />
       </div>
 
+      <RaceList races={races} onSelect={setSelectedRace} />
+
       <AnimatePresence>
         {selectedRace && (
           <MilestoneModal
-            key={selectedRace.id}
+            key="race-modal"
             race={selectedRace}
             races={races}
             onNavigate={setSelectedRace}

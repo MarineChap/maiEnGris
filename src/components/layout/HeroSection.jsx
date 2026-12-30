@@ -7,6 +7,38 @@ export default function HeroSection() {
 
       <div className="hero-split">
 
+        {/* ── Right: navy — Dominique, the project ── */}
+        <div className="hero-split__aside">
+          <div className="hero-dom">
+            <h1 className="hero__title">Sur les traces de Dom</h1>
+            <p className="hero__subtitle">En souvenir de Dominique Chaput</p>
+            <p className="hero__intro">
+              Dominique aimait se dépasser — des Alpes à la Martinique,
+              de la Sainté Lyon à l'UTMB. Le défi : cumuler collectivement autant de kilomètres
+              que les 49 plus grandes courses de sa vie. Que vous marchiez 2 km ou couriez un marathon,
+              chaque pas s'ajoute au compteur commun.
+            </p>
+            <p className="hero__hint">
+              Choisissez une étape du chemin, ou une course dans la liste, pour découvrir son histoire.
+            </p>
+            <p className="hero__contribute">
+              Vous avez des photos ou des anecdotes à partager ?{' '}
+              <a href="mailto:marine@surlestracesdedom.fr">Contactez la famille Chaput</a>
+              , on les ajoutera avec plaisir.
+            </p>
+          </div>
+
+          <div className="hero__portrait-frame">
+            <img
+              src="/dom_chaput.jpeg"
+              alt="Dominique Chaput, coureur de trail de Taluyers"
+              className="hero__portrait"
+              fetchPriority="high"
+              onError={(e) => { e.target.style.display = 'none' }}
+            />
+          </div>
+        </div>
+
         {/* ── Left: white — Mai en Gris, association ── */}
         <div className="hero-split__content">
           <div className="hero-assoc">
@@ -40,38 +72,6 @@ export default function HeroSection() {
             >
               Faire un don →
             </a>
-          </div>
-        </div>
-
-        {/* ── Right: navy — Dominique, the project ── */}
-        <div className="hero-split__aside">
-          <div className="hero-dom">
-            <h1 className="hero__title">Sur la trace de ses courses</h1>
-            <p className="hero__subtitle">En souvenir de Dominique Chaput</p>
-            <p className="hero__intro">
-              Dominique aimait se dépasser — des Alpes à la Martinique,
-              de la Sainté Lyon à l'UTMB. Le défi : cumuler collectivement autant de kilomètres
-              que les 49 plus grandes courses de sa vie. Que vous marchiez 2 km ou couriez un marathon,
-              chaque pas s'ajoute au compteur commun.
-            </p>
-            <p className="hero__hint">
-              Cliquez sur chaque étape du chemin pour découvrir son histoire.
-            </p>
-            <p className="hero__contribute">
-              Vous avez des photos ou des anecdotes à partager ?{' '}
-              <a href="mailto:marine@surlestracesdedom.fr">Contactez la famille Chaput</a>
-              , on les ajoutera avec plaisir.
-            </p>
-          </div>
-
-          <div className="hero__portrait-frame">
-            <img
-              src="/dom_chaput.jpeg"
-              alt="Dominique Chaput, coureur de trail de Taluyers"
-              className="hero__portrait"
-              fetchPriority="high"
-              onError={(e) => { e.target.style.display = 'none' }}
-            />
           </div>
         </div>
 

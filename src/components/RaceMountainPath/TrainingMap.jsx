@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { MapContainer, TileLayer, Polyline, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, ZoomControl, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
@@ -26,11 +26,14 @@ export default function TrainingMap({ polyline, mapKey }) {
       zoom={13}
       scrollWheelZoom={true}
       dragging={true}
-      zoomControl={true}
-      attributionControl={false}
+      zoomControl={false}
       className="training-card__map"
     >
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      />
+      <ZoomControl position="topleft" zoomInTitle="Agrandir la carte" zoomOutTitle="Réduire la carte" />
       <Polyline
         positions={polyline}
         pathOptions={{ color: '#1D2B52', weight: 3, opacity: 0.85 }}

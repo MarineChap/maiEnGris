@@ -1,6 +1,9 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
+import Dialog from '../Dialog'
+import Markdown from '../Markdown'
+import { formatDate } from '../../lib/format'
+import { photoAlt } from '../../data/photoAlts'
 import GpxTrace from './GpxTrace'
 import TrainingSection from './TrainingSection'
 import '../../styles/MilestoneModal.css'
@@ -32,57 +35,6 @@ const dreamCardVariants = {
     transition: { type: 'spring', damping: 20, stiffness: 220, delay: 0.08 },
   },
   exit: { opacity: 0, scale: 0.95, y: 30, transition: { duration: 0.22 } },
-}
-
-function formatDate(dateStr) {
-  const d = new Date(dateStr + 'T00:00:00')
-  return d.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })
-}
-
-function renderInline(text) {
-  return text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**')
-      ? <strong key={i}>{part.slice(2, -2)}</strong>
-      : part
-  )
-}
-
-function renderMarkdown(text) {
-  const lines = text.split('\n')
-  const elements = []
-  let i = 0
-  while (i < lines.length) {
-    const line = lines[i]
-    if (line.startsWith('- ')) {
-      const items = []
-      while (i < lines.length && lines[i].startsWith('- ')) {
-        items.push(lines[i].slice(2))
-        i++
-      }
-      elements.push(
-        <ul key={`ul-${i}`}>
-          {items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}
-        </ul>
-      )
-    } else if (line === '') {
-      i++
-    } else {
-      const textLines = []
-      while (i < lines.length && !lines[i].startsWith('- ') && lines[i] !== '') {
-        textLines.push(lines[i])
-        i++
-      }
-      elements.push(
-        <p key={`p-${i}`}>
-          {textLines.map((l, j) => j === 0
-            ? renderInline(l)
-            : [<br key={j} />, renderInline(l)]
-          )}
-        </p>
-      )
-    }
-  }
-  return elements
 }
 
 function LargeGpxTrace({ samples, distanceKm, partial }) {
@@ -131,17 +83,45 @@ function formatStartTime(isoStr) {
   return `${h}h${m}`
 }
 
+function Gallery({ photos, raceName }) {
+  const [photoIndex, setPhotoIndex] = useState(0)
+  return (
+    <div className="modal-gallery">
+      <img
+        key={photos[photoIndex]}
+        src={photos[photoIndex]}
+        alt={photoAlt(photos[photoIndex], `${raceName}, photo ${photoIndex + 1}`)}
+        className="modal-photo"
+        onError={(e) => { e.target.style.display = 'none' }}
+      />
+      {photos.length > 1 && (
+        <div className="modal-gallery__controls">
+          <button
+            type="button"
+            className="modal-gallery__arrow"
+            onClick={() => setPhotoIndex(i => (i - 1 + photos.length) % photos.length)}
+            aria-label="Photo précédente"
+          >‹</button>
+          <p className="modal-gallery__count" role="status">Photo {photoIndex + 1} sur {photos.length}</p>
+          <button
+            type="button"
+            className="modal-gallery__arrow"
+            onClick={() => setPhotoIndex(i => (i + 1) % photos.length)}
+            aria-label="Photo suivante"
+          >›</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function MilestoneModal({ race, races, onNavigate, onClose }) {
   const currentIndex = races.findIndex((r) => r.id === race.id)
   const prevRace = currentIndex > 0 ? races[currentIndex - 1] : null
   const nextRace = currentIndex < races.length - 1 ? races[currentIndex + 1] : null
 
   const photos = race.photos ?? []
-  const [photoIndex, setPhotoIndex] = useState(0)
   const [touchStartX, setTouchStartX] = useState(null)
-
-  // Reset photo index when race changes
-  useEffect(() => { setPhotoIndex(0) }, [race.id])
 
   function handleTouchStart(e) {
     setTouchStartX(e.touches[0].clientX)
@@ -158,51 +138,59 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
 
   useEffect(() => {
     function onKey(e) {
+      // Dans une carte, les flèches déplacent la carte
+      if (e.target.closest?.('.leaflet-container')) return
       if (e.key === 'ArrowLeft' && prevRace) onNavigate(prevRace)
       if (e.key === 'ArrowRight' && nextRace) onNavigate(nextRace)
-      if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [prevRace, nextRace, onNavigate, onClose])
+  }, [prevRace, nextRace, onNavigate])
 
-  // ── Dream race modal ──────────────────────────────────────────────────
-  if (race.isDream) {
-    return createPortal(
-      <motion.div
-        className="modal-backdrop modal-backdrop--dream"
-        variants={backdropVariants}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        onClick={onClose}
-      >
-        <div className="modal-nav-row" onClick={(e) => e.stopPropagation()}>
-          <button
-            className="modal-nav-btn"
-            onClick={() => prevRace && onNavigate(prevRace)}
-            disabled={!prevRace}
-            aria-label="Course précédente"
-          >
-            ‹
-          </button>
+  const dream = race.isDream
 
-          <motion.div
-            className="modal-card modal-card--dream"
-            variants={dreamCardVariants}
-            onClick={(e) => e.stopPropagation()}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
+  // La fenêtre reste ouverte d'une course à l'autre : seule la carte change (key)
+  return (
+    <Dialog labelledBy="race-title" onClose={onClose}>
+    <motion.div
+      className={`modal-backdrop${dream ? ' modal-backdrop--dream' : ''}`}
+      variants={backdropVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      onClick={onClose}
+    >
+      <div className="modal-nav-row" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="modal-nav-btn"
+          onClick={() => prevRace && onNavigate(prevRace)}
+          aria-disabled={!prevRace}
+          aria-label="Course précédente"
+        >
+          ‹
+        </button>
+
+        <motion.div
+          key={race.id}
+          className={`modal-card${dream ? ' modal-card--dream' : ''}`}
+          variants={dream ? dreamCardVariants : cardVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {dream ? (<>
             <div className="modal-header modal-header--dream">
               <div className="modal-header__info">
                 <div className="modal-dream-badge">✦ l'objectif ultime ✦</div>
-                <h2 className="modal-header__title modal-header__title--dream">{race.name}</h2>
+                <h2 id="race-title" tabIndex={-1} data-dialog-focus aria-live="polite" className="modal-header__title modal-header__title--dream">{race.name}</h2>
                 <div className="modal-dream-subtitle">
                   {race.distance_km} km · +{race.denivele_m?.toLocaleString('fr-FR')} m D+ · Île de la Réunion
                 </div>
               </div>
-              <button className="modal-close modal-close--dream" onClick={onClose} aria-label="Fermer">✕</button>
+              <button type="button" className="modal-close modal-close--dream" onClick={onClose} aria-label="Fermer">✕</button>
             </div>
 
             <div className="modal-dream-landscape">
@@ -220,7 +208,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
 
             <div className="modal-body modal-body--dream">
               <div className="modal-anecdote modal-dream-anecdote">
-                {race.anecdote ? renderMarkdown(race.anecdote) : null}
+                {race.anecdote && <Markdown text={race.anecdote} />}
               </div>
               {race.url && (
                 <a
@@ -233,53 +221,11 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
                 </a>
               )}
             </div>
-          </motion.div>
-
-          <button
-            className="modal-nav-btn"
-            onClick={() => nextRace && onNavigate(nextRace)}
-            disabled={!nextRace}
-            aria-label="Course suivante"
-          >
-            ›
-          </button>
-        </div>
-      </motion.div>,
-      document.body
-    )
-  }
-
-  // ── Regular race modal ────────────────────────────────────────────────
-  return createPortal(
-    <motion.div
-      className="modal-backdrop"
-      variants={backdropVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      onClick={onClose}
-    >
-      <div className="modal-nav-row" onClick={(e) => e.stopPropagation()}>
-        <button
-          className="modal-nav-btn"
-          onClick={() => prevRace && onNavigate(prevRace)}
-          disabled={!prevRace}
-          aria-label="Course précédente"
-        >
-          ‹
-        </button>
-
-      <motion.div
-        className="modal-card"
-        variants={cardVariants}
-        onClick={(e) => e.stopPropagation()}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
+          </>) : (<>
         <div className="modal-header">
           <div className="modal-header__info">
             <div className="modal-header__title-row">
-              <h2 className="modal-header__title">{race.name}</h2>
+              <h2 id="race-title" tabIndex={-1} data-dialog-focus aria-live="polite" className="modal-header__title">{race.name}</h2>
               {race.suunto?.tracePartial && race.suunto.distanceKm && (
                 <span className="modal-header__partial">
                   Tracé GPS partiel · {race.suunto.distanceKm} km / {race.distance_km} km
@@ -288,26 +234,25 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
             </div>
             <div className="modal-header__meta">
               <span>{formatDate(race.date)}</span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               <span>{race.distance_km} km</span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               {race.denivele_m != null && <span>+{race.denivele_m.toLocaleString('fr-FR')} m</span>}
               {race.suunto?.startTime && <>
-                <span>·</span>
+                <span aria-hidden="true">·</span>
                 <span>départ à {formatStartTime(race.suunto.startTime)}</span>
               </>}
               {race.suunto?.duration && <>
-                <span>·</span>
-                <span>⏱ {race.suunto.tracePartial && (
+                <span aria-hidden="true">·</span>
+                <span><span aria-hidden="true">⏱</span><span className="sr-only">durée</span> {race.suunto.tracePartial && (
                   <span
                     className="gpx-partial-marker"
-                    title="Tracé partiel — la trace GPS ne couvre pas l'intégralité de la course"
-                  >&gt; </span>
+                    >plus de </span>
                 )}{race.suunto.duration}</span>
               </>}
               {race.suunto?.avgHeartRate && <>
-                <span>·</span>
-                <span>❤ {race.suunto.avgHeartRate} bpm</span>
+                <span aria-hidden="true">·</span>
+                <span><span aria-hidden="true">❤</span><span className="sr-only">fréquence cardiaque moyenne</span> {race.suunto.avgHeartRate} bpm</span>
               </>}
               {race.suunto?.elevationSamples && (
                 <GpxTrace
@@ -317,46 +262,13 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
               )}
             </div>
           </div>
-          <button className="modal-close" onClick={onClose} aria-label="Fermer">✕</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Fermer">✕</button>
         </div>
 
-        {photos.length > 0 ? (
-          <div className="modal-gallery">
-            <img
-              key={photos[photoIndex]}
-              src={photos[photoIndex]}
-              alt={`${race.name} – photo ${photoIndex + 1}`}
-              className="modal-photo"
-              onError={(e) => { e.target.style.display = 'none' }}
-            />
-            {photos.length > 1 && (
-              <div className="modal-gallery__controls">
-                <button
-                  className="modal-gallery__arrow"
-                  onClick={() => setPhotoIndex(i => (i - 1 + photos.length) % photos.length)}
-                  aria-label="Photo précédente"
-                >‹</button>
-                <div className="modal-gallery__dots">
-                  {photos.map((_, i) => (
-                    <button
-                      key={i}
-                      className={`modal-gallery__dot${i === photoIndex ? ' modal-gallery__dot--active' : ''}`}
-                      onClick={() => setPhotoIndex(i)}
-                      aria-label={`Photo ${i + 1}`}
-                    />
-                  ))}
-                </div>
-                <button
-                  className="modal-gallery__arrow"
-                  onClick={() => setPhotoIndex(i => (i + 1) % photos.length)}
-                  aria-label="Photo suivante"
-                >›</button>
-              </div>
-            )}
-          </div>
-        ) : null}
+        {photos.length > 0 && <Gallery photos={photos} raceName={race.name} />}
         {photos.length === 0 && race.polyline ? (
           <div className="modal-race-map-wrap">
+            <p className="sr-only">Carte du tracé GPS : {race.name}, {race.distance_km} km.</p>
             <Suspense fallback={<div className="modal-race-map-wrap" />}>
               <RaceMap polyline={race.polyline} />
             </Suspense>
@@ -373,7 +285,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
         <div className="modal-body">
           {race.anecdote && (
           <div className="modal-anecdote">
-            {renderMarkdown(race.anecdote)}
+            <Markdown text={race.anecdote} />
           </div>
           )}
           {race.url && (
@@ -402,18 +314,20 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
         </div>
         )}
         <TrainingSection raceKey={race.date} />
-      </motion.div>
+          </>)}
+        </motion.div>
 
         <button
+          type="button"
           className="modal-nav-btn"
           onClick={() => nextRace && onNavigate(nextRace)}
-          disabled={!nextRace}
+          aria-disabled={!nextRace}
           aria-label="Course suivante"
         >
           ›
         </button>
       </div>
-    </motion.div>,
-    document.body
+    </motion.div>
+    </Dialog>
   )
 }

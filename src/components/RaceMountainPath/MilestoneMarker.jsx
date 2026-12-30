@@ -63,8 +63,6 @@ export default function MilestoneMarker({
         className="milestone-g"
         style={{ x, y, cursor: 'pointer' }}
         onClick={onClick}
-        role="button"
-        aria-label={`${race.name} — le rêve de Dom`}
         whileHover={{ scale: 1.08 }}
         initial={false}
         transition={{ duration: 0 }}
@@ -75,20 +73,20 @@ export default function MilestoneMarker({
             <motion.circle r={28} fill="transparent" stroke="#FFD700" strokeWidth={1}
               opacity={0.2}
               animate={{ scale: [1, 1.9, 1], opacity: [0.2, 0, 0.2] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }} />
+              transition={{ duration: 4.5, ease: 'easeInOut' }} />
 
             {/* Mid pulse ring */}
             <motion.circle r={19} fill="transparent" stroke="#FFD700" strokeWidth={1.5}
               opacity={0.45}
               animate={{ scale: [1, 1.55, 1], opacity: [0.45, 0.05, 0.45] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }} />
+              transition={{ duration: 3.5, ease: 'easeInOut', delay: 1.1 }} />
 
             {/* Active boost ring */}
             {state === 'active' && (
               <motion.circle r={14} fill="transparent" stroke="#FFD700" strokeWidth={2}
                 opacity={0.7}
                 animate={{ scale: [1, 1.35, 1], opacity: [0.7, 0.2, 0.7] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} />
+                transition={{ duration: 1.8, repeat: 1, ease: 'easeInOut' }} />
             )}
 
             {/* Hit area */}
@@ -106,7 +104,7 @@ export default function MilestoneMarker({
               fill="white"
               opacity={0.9}
               animate={{ rotate: 360 }}
-              transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+              transition={{ duration: 4.5, ease: 'easeOut' }}
             />
           </>
         )}
@@ -171,8 +169,6 @@ export default function MilestoneMarker({
       className="milestone-g"
       style={{ x, y, cursor: 'pointer' }}
       onClick={onClick}
-      role="button"
-      aria-label={race.name}
       whileHover={{ scale: 1.1 }}
       initial={false}
       transition={{ duration: 0 }}
@@ -185,9 +181,11 @@ export default function MilestoneMarker({
           {showDot && (
             <circle r={8} fill="var(--color-locked)" stroke="white" strokeWidth={1.5} />
           )}
-          {/* Label — visible on hover only (CSS) */}
+          {/* Label — visible on hover only (CSS), masqué avec Échap */}
           {showLabel && (
             <g className="milestone-label">
+              {/* Zone invisible : la souris peut passer du point au nom sans le perdre */}
+              <rect x={-9} width={18} y={isTop ? labelOffset : 0} height={Math.abs(labelOffset)} fill="transparent" />
               <line x1={0} y1={connectorEnd} x2={0} y2={connectorLabelEdge}
                 stroke="var(--color-locked)" strokeWidth={1} strokeDasharray="2,2" opacity={0.6} />
               <text y={textY} textAnchor={textAnchor}
@@ -211,9 +209,11 @@ export default function MilestoneMarker({
             <motion.polygon points={STAR_POINTS} fill="var(--color-gold)"
               stroke="white" strokeWidth={1.5} filter="url(#markerGlow)" />
           )}
-          {/* Label — visible on hover only (CSS) */}
+          {/* Label — visible on hover only (CSS), masqué avec Échap */}
           {showLabel && (
             <g className="milestone-label">
+              {/* Zone invisible : la souris peut passer du point au nom sans le perdre */}
+              <rect x={-9} width={18} y={isTop ? labelOffset : 0} height={Math.abs(labelOffset)} fill="transparent" />
               <line x1={0} y1={connectorEnd} x2={0} y2={connectorLabelEdge}
                 stroke="var(--color-navy)" strokeWidth={1} opacity={0.6} />
               <text y={textY} textAnchor={textAnchor}

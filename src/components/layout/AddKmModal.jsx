@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
+import Dialog from '../Dialog'
+import { preparePhoto } from '../../lib/photo'
 import { motion, AnimatePresence } from 'framer-motion'
 import { addContribution } from '../../services/contributions'
 import { DONATION_URL } from '../../data/races'
@@ -18,11 +19,18 @@ export default function AddKmModal({ onClose, onSuccess }) {
   const [submitted, setSubmitted] = useState(false)
   const [submittedData, setSubmittedData] = useState(null)
 
-  function handlePhotoChange(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (file.size > 10 * 1024 * 1024) {
-      setError('La photo ne doit pas dépasser 10 Mo.')
+  async function handlePhotoChange(e) {
+    const original = e.target.files?.[0]
+    if (!original) return
+    if (original.size > 20 * 1024 * 1024) {
+      setError({ field: 'photo', text: 'La photo ne doit pas dépasser 20 Mo.' })
+      return
+    }
+    let file
+    try {
+      file = await preparePhoto(original)
+    } catch {
+      setError({ field: 'photo', text: "Cette photo n'a pas pu être lue. Choisissez une image JPG ou PNG." })
       return
     }
     setPhoto(file)
@@ -40,7 +48,8 @@ export default function AddKmModal({ onClose, onSuccess }) {
     e.preventDefault()
     const kmNum = parseFloat(km)
     if (!kmNum || kmNum <= 0) {
-      setError('Entrez un nombre de km valide.')
+      setError({ field: 'km', text: 'Entrez une distance en km supérieure à 0, par exemple 10.' })
+      document.getElementById('addkm-km')?.focus()
       return
     }
     setLoading(true)
@@ -52,13 +61,15 @@ export default function AddKmModal({ onClose, onSuccess }) {
       setSubmitted(true)
       onSuccess?.(contribution)
     } catch (err) {
-      setError(err?.message ?? 'Une erreur est survenue. Réessayez dans quelques instants.')
+      console.error('[AddKmModal]', err)
+      setError({ field: 'envoi', text: 'Une erreur est survenue. Réessayez dans quelques instants.' })
     } finally {
       setLoading(false)
     }
   }
 
-  return createPortal(
+  return (
+    <Dialog labelledBy="addkm-title" onClose={onClose}>
     <div
       className="addkm-overlay"
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -69,11 +80,8 @@ export default function AddKmModal({ onClose, onSuccess }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 30, scale: 0.95 }}
         transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Ajouter mes kilomètres"
       >
-        <button className="addkm-close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="addkm-close" onClick={onClose} aria-label="Fermer">
           ×
         </button>
 
@@ -86,10 +94,10 @@ export default function AddKmModal({ onClose, onSuccess }) {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
             >
-              <div className="addkm-success__icon">🏃</div>
-              <h3 className="addkm-success__title">
+              <div className="addkm-success__icon" aria-hidden="true">🏃</div>
+              <h2 id="addkm-title" className="addkm-success__title" tabIndex={-1} ref={(el) => el?.focus()}>
                 Merci{submittedData?.prenom ? ` ${submittedData.prenom}` : ''}&nbsp;!
-              </h3>
+              </h2>
               <p className="addkm-success__text">
                 Vos <strong>{submittedData?.km} km</strong> ont été ajoutés au
                 compteur collectif. Vous contribuez à honorer la mémoire de
@@ -109,8 +117,8 @@ export default function AddKmModal({ onClose, onSuccess }) {
               transition={{ duration: 0.2 }}
             >
               <div className="addkm-header">
-                <div className="addkm-header__icon">🏔️</div>
-                <h2 className="addkm-header__title">Ajouter mes kilomètres</h2>
+                <div className="addkm-header__icon" aria-hidden="true">🏔️</div>
+                <h2 id="addkm-title" className="addkm-header__title" tabIndex={-1} data-dialog-focus>Ajouter mes kilomètres</h2>
                 <p className="addkm-header__sub">
                   Avant de continuer, une question&nbsp;:
                 </p>
@@ -122,15 +130,16 @@ export default function AddKmModal({ onClose, onSuccess }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span className="addkm-choice-btn__icon">❤️</span>
+                  <span className="addkm-choice-btn__icon" aria-hidden="true">❤️</span>
                   <span className="addkm-choice-btn__label">Je n'ai pas encore fait de don</span>
                   <span className="addkm-choice-btn__sub">Soutenir la recherche →</span>
                 </a>
                 <button
+                  type="button"
                   className="addkm-choice-btn addkm-choice-btn--already"
                   onClick={() => setStep('form')}
                 >
-                  <span className="addkm-choice-btn__icon">✓</span>
+                  <span className="addkm-choice-btn__icon" aria-hidden="true">✓</span>
                   <span className="addkm-choice-btn__label">J'ai déjà fait un don</span>
                   <span className="addkm-choice-btn__sub">Ajouter mes kilomètres →</span>
                 </button>
@@ -144,19 +153,19 @@ export default function AddKmModal({ onClose, onSuccess }) {
               transition={{ duration: 0.2 }}
             >
               <div className="addkm-header">
-                <div className="addkm-header__icon">🏔️</div>
-                <h2 className="addkm-header__title">Ajouter mes kilomètres</h2>
+                <div className="addkm-header__icon" aria-hidden="true">🏔️</div>
+                <h2 id="addkm-title" className="addkm-header__title">Ajouter mes kilomètres</h2>
                 <p className="addkm-header__sub">
                   Chaque km compte pour honorer le parcours de Dominique
                 </p>
               </div>
 
               <form className="addkm-form" onSubmit={handleSubmit} noValidate>
-                <div className="addkm-field">
-                  <label className="addkm-label">
-                    Distance &amp; dénivelé&nbsp;<span className="addkm-required">*</span>
-                  </label>
-                  <div className="addkm-km-row">
+                <div className="addkm-km-row">
+                  <div className="addkm-field">
+                    <label className="addkm-label" htmlFor="addkm-km">
+                      Distance en km <span className="addkm-optional">obligatoire</span>
+                    </label>
                     <input
                       id="addkm-km"
                       className="addkm-input addkm-input--km"
@@ -167,9 +176,15 @@ export default function AddKmModal({ onClose, onSuccess }) {
                       value={km}
                       onChange={(e) => setKm(e.target.value)}
                       required
+                      aria-invalid={error?.field === 'km'}
+                      aria-describedby={error?.field === 'km' ? 'addkm-error' : undefined}
                       autoFocus
                     />
-                    <span className="addkm-unit">km</span>
+                  </div>
+                  <div className="addkm-field">
+                    <label className="addkm-label" htmlFor="addkm-denivele">
+                      Dénivelé en mètres <span className="addkm-optional">optionnel</span>
+                    </label>
                     <input
                       id="addkm-denivele"
                       className="addkm-input addkm-input--km"
@@ -180,7 +195,6 @@ export default function AddKmModal({ onClose, onSuccess }) {
                       value={denivele}
                       onChange={(e) => setDenivele(e.target.value)}
                     />
-                    <span className="addkm-unit">m D+</span>
                   </div>
                 </div>
 
@@ -193,6 +207,7 @@ export default function AddKmModal({ onClose, onSuccess }) {
                     className="addkm-input"
                     type="text"
                     maxLength={30}
+                    autoComplete="given-name"
                     placeholder="ex: Marie"
                     value={prenom}
                     onChange={(e) => setPrenom(e.target.value)}
@@ -212,16 +227,16 @@ export default function AddKmModal({ onClose, onSuccess }) {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                   />
-                  <span className="addkm-char-count">{message.length}/280</span>
+                  <span className="addkm-char-count">{message.length}/280<span className="sr-only"> caractères</span></span>
                 </div>
 
                 <div className="addkm-field">
-                  <label className="addkm-label">
+                  <span className="addkm-label" id="addkm-photo-label">
                     Une photo&nbsp;<span className="addkm-optional">optionnel</span>
-                  </label>
+                  </span>
                   {photoPreview ? (
                     <div className="addkm-photo-preview">
-                      <img src={photoPreview} alt="Aperçu" className="addkm-photo-preview__img" />
+                      <img src={photoPreview} alt="Aperçu de votre photo" className="addkm-photo-preview__img" />
                       <button
                         type="button"
                         className="addkm-photo-preview__remove"
@@ -233,20 +248,26 @@ export default function AddKmModal({ onClose, onSuccess }) {
                     </div>
                   ) : (
                     <label className="addkm-photo-upload" htmlFor="addkm-photo">
-                      <span className="addkm-photo-upload__icon">📷</span>
+                      <span className="addkm-photo-upload__icon" aria-hidden="true">📷</span>
                       <span className="addkm-photo-upload__text">Choisir une photo</span>
                       <input
                         id="addkm-photo"
                         type="file"
                         accept="image/*"
                         className="addkm-photo-upload__input"
+                        aria-describedby={error?.field === 'photo' ? 'addkm-error' : undefined}
                         onChange={handlePhotoChange}
                       />
                     </label>
                   )}
                 </div>
 
-                {error && <p className="addkm-error" role="alert">{error}</p>}
+                <p className="addkm-privacy">
+                  Votre prénom, votre message et votre photo seront visibles par tout le monde sur ce site.{' '}
+                  <a href="/mentions-legales.html" target="_blank" rel="noopener">En savoir plus (nouvelle fenêtre)</a>
+                </p>
+
+                {error && <p id="addkm-error" className="addkm-error" role="alert">{error.text}</p>}
 
                 <button className="addkm-btn" type="submit" disabled={loading}>
                   {loading ? 'Envoi…' : '+ Ajouter ces km'}
@@ -256,7 +277,7 @@ export default function AddKmModal({ onClose, onSuccess }) {
           )}
         </AnimatePresence>
       </motion.div>
-    </div>,
-    document.body
+    </div>
+    </Dialog>
   )
 }

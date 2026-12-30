@@ -47,10 +47,6 @@ export default function StatsHeader({ currentKm, finalPeakKm, totalDonations, on
     return () => observer.disconnect()
   }, [])
 
-  function handleDonate() {
-    if (typeof onDonate === 'string' && onDonate) window.open(onDonate, '_blank', 'noopener')
-  }
-
   function handleAddKm() {
     if (typeof onAddKm === 'string' && onAddKm) window.open(onAddKm, '_blank', 'noopener')
     else onAddKm?.()
@@ -68,10 +64,10 @@ export default function StatsHeader({ currentKm, finalPeakKm, totalDonations, on
       <div className={`stats-header${stuck ? ' stats-header--stuck' : ''}`}>
 
         <div className="stats-block stats-block--left">
-          <button className="stats-action__btn stats-action__btn--donate" onClick={handleDonate}>
+          <a className="stats-action__btn stats-action__btn--donate" href={onDonate} target="_blank" rel="noopener noreferrer">
             Faire un don →
-          </button>
-          <button className="stats-action__btn stats-action__btn--km" onClick={handleAddKm}>
+          </a>
+          <button type="button" className="stats-action__btn stats-action__btn--km" onClick={handleAddKm}>
             Ajouter mes km →
           </button>
         </div>

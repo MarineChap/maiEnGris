@@ -19,7 +19,8 @@
   box-shadow: var(--shadow-elevated);
   width: 100%;
   max-width: 420px;
-  overflow: hidden;
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 /* ─── Close button ────────────────────────────────────────── */
@@ -58,7 +59,7 @@
 }
 .addkm-header__sub {
   font-size: 0.83rem;
-  opacity: 0.72;
+  opacity: 0.85;
   margin: 0;
 }
 
@@ -81,53 +82,51 @@
   font-weight: 600;
   color: var(--color-navy);
 }
-.addkm-required { color: #d94f4f; }
 .addkm-optional {
   font-weight: 400;
   font-size: 0.77rem;
-  color: #999;
+  color: #5b6275;
   margin-left: 3px;
 }
 
 .addkm-km-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .addkm-input {
   width: 100%;
   padding: 10px 14px;
-  border: 1.5px solid #dde0e8;
+  border: 1.5px solid #7a8299;
   border-radius: var(--radius-md);
   font-size: 1rem;
   font-family: inherit;
   color: var(--color-navy);
   background: #f7f8fc;
   transition: border-color 0.15s, background 0.15s;
-  outline: none;
 }
 .addkm-input:focus {
-  border-color: var(--color-sky);
+  border-color: var(--color-navy);
   background: var(--color-white);
 }
 
+.addkm-km-row .addkm-field { flex: 1 1 150px; }
+
 .addkm-input--km {
-  width: 110px;
-  flex-shrink: 0;
   font-size: 1.3rem;
   font-weight: 700;
   text-align: center;
   letter-spacing: 0.01em;
 }
 
-.addkm-unit {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-navy);
-  opacity: 0.55;
+.addkm-privacy {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #4a5268;
 }
+.addkm-privacy a { color: var(--color-sky-text); }
 
 .addkm-textarea {
   resize: vertical;
@@ -137,14 +136,14 @@
 
 .addkm-char-count {
   font-size: 0.72rem;
-  color: #aaa;
+  color: #5b6275;
   text-align: right;
   margin-top: -2px;
 }
 
 .addkm-error {
-  color: #d94f4f;
-  font-size: 0.82rem;
+  color: #b3261e;
+  font-size: 0.85rem;
   margin: -6px 0 0;
   padding: 8px 12px;
   background: #fef0f0;
@@ -214,7 +213,6 @@
 .addkm-choice-btn__sub {
   font-size: 0.75rem;
   font-weight: 500;
-  opacity: 0.75;
 }
 
 .addkm-choice-btn--donate {
@@ -244,7 +242,7 @@
   justify-content: center;
   gap: 6px;
   padding: 18px;
-  border: 1.5px dashed #c0c8de;
+  border: 1.5px dashed #7a8299;
   border-radius: var(--radius-md);
   background: #f7f8fc;
   cursor: pointer;
@@ -258,11 +256,21 @@
 .addkm-photo-upload__icon { font-size: 22px; line-height: 1; }
 .addkm-photo-upload__text {
   font-size: 0.83rem;
-  color: #777;
+  color: #4a5268;
   font-weight: 500;
 }
+.addkm-photo-upload { position: relative; }
 .addkm-photo-upload__input {
-  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.addkm-photo-upload:focus-within {
+  outline: 2px solid var(--color-white);
+  box-shadow: 0 0 0 4px var(--color-navy);
 }
 
 .addkm-photo-preview {
