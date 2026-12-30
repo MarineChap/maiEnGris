@@ -11,7 +11,7 @@ import GiftSheet from './GiftSheet'
 import StarDialog from './StarDialog'
 import SignalForm, { SignalStar } from './SignalForm'
 import Edition2026 from './Edition2026'
-import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
+import { BILAN_2026, DEDICACES, EXEMPLES, GOAL, ROUTES, SIGNALS_PER_STAR, SIGNAUX, litBy, OBJECTIF_DONS, PROJETS_2026_URL, SOUTIENS } from './config'
 
 const nf = (n) => Math.round(n).toLocaleString('fr-FR')
 
@@ -36,21 +36,27 @@ export default function App2027() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const signals = phase === 'avant' ? 0 : phase === 'apres' ? GOAL : demo + added.filter((a) => a.type && !a.dedie).length
+  const demoSignals = phase === 'avant' ? 0 : phase === 'apres' ? GOAL : demo
+  const signals = phase !== 'pendant' ? demoSignals : demo + added.length
   const litCount = Math.min(RACES.length, Math.floor(signals / SIGNALS_PER_STAR))
-  // Les Signaux dédiés comptent à part : ils ajoutent des étoiles à celles de Dom
+  // Un Signal dédié fait les deux : il aide à rallumer une course et ajoute une étoile rose
   const gifts = useMemo(() => {
     const n = phase === 'avant' ? 0 : phase === 'apres' ? 60 : demoGifts
     return [...DEDICACES.slice(0, n), ...(phase === 'avant' ? [] : added.filter((a) => a.dedie))]
   }, [phase, demoGifts, added])
-  const climbs = signals + gifts.length
+  // Les cinq Signaux qui ont rallumé cette course
+  const noteFor = (r) => {
+    const k = LIGHTING.findIndex((x) => x.id === r.id) * SIGNALS_PER_STAR
+    const all = phase === 'pendant' ? [...SIGNAUX.slice(0, demo), ...added] : SIGNAUX
+    return litBy(all.slice(k, k + SIGNALS_PER_STAR))
+  }
 
   function openStar(s) {
     if (s.race && s.lit) setRace(s.race)
     else setStar(s)
   }
 
-  const raised = signals * 27 // inventé pour l'aperçu
+  const raised = demoSignals * 27 // inventé pour l'aperçu, ne dépend pas des Signaux ajoutés
   const shared = [...added].reverse().concat(EXEMPLES).filter((m) => m.message || m.photo)
   const archive = page === '#2026'
 
@@ -61,7 +67,7 @@ export default function App2027() {
 
       {archive ? <Edition2026 races={RACES} onSelect={setRace} /> : (
         <main id="contenu" tabIndex={-1}>
-          <Hero raised={phase === 'avant' ? null : raised} />
+          <Hero raised={phase === 'avant' ? null : raised} done={phase === 'apres'} />
 
           <section id="defi" className="challenge" aria-labelledby="defi-title">
             <NightSky litCount={litCount} signals={signals} dedications={gifts} onSelect={openStar} onSummit={() => setPanel('monter')} />
@@ -92,7 +98,7 @@ export default function App2027() {
                 <ul className="tally" role="list">
                   <li><strong>{litCount}</strong> courses rallumées sur {RACES.length}</li>
                   <li><strong>{gifts.length}</strong> étoiles dédiées</li>
-                  <li><strong>{nf(climbs * 11.4 + added.reduce((t, a) => t + a.km, 0))}</strong> km parcourus</li>
+                  <li><strong>{nf(demoSignals * 11.4 + added.reduce((t, a) => t + a.km, 0))}</strong> km parcourus</li>
                 </ul>
               )}
               <div className="side__links">
@@ -149,7 +155,7 @@ export default function App2027() {
           <ul className="feed" role="list">
             {shared.map((m) => (
               <li key={m.id}>
-                <SignalStar type={m.dedie ? 'dedie' : m.type} />
+                <SignalStar type={m.dedie ? 'dedie' : 'or'} />
                 <div>
                   <p><strong>{m.prenom}</strong>{m.dedie && `, pour ${m.dedie}`}</p>
                   {m.message && <p>{m.message}</p>}
@@ -163,11 +169,11 @@ export default function App2027() {
       {photo && (
         <PhotoView m={photo.m} onClose={() => { setPhoto(null); setPanel(photo.back) }} />
       )}
-      {showForm && <SignalForm litCount={litCount} dedications={gifts} onClose={() => setShowForm(false)} onAdd={(a) => setAdded((l) => [...l, a])} />}
+      {showForm && <SignalForm signals={signals} onDonate={noDonationYet} litCount={litCount} dedications={gifts} onClose={() => setShowForm(false)} onAdd={(a) => setAdded((l) => [...l, a])} />}
       {star?.photo && <GiftSheet star={star} gifts={gifts} onNavigate={setStar} onClose={() => setStar(null)} />}
       {star && !star.photo && <StarDialog star={star} signals={signals} onClose={() => setStar(null)} />}
       <AnimatePresence>
-        {race && <MilestoneModal key="race-modal" race={race} races={archive ? RACES : LIGHTING.slice(0, litCount)} onNavigate={setRace} onClose={() => setRace(null)} />}
+        {race && <MilestoneModal key="race-modal" race={race} note={archive ? null : noteFor(race)} races={archive ? RACES : LIGHTING.slice(0, litCount)} onNavigate={setRace} onClose={() => setRace(null)} />}
       </AnimatePresence>
     </MotionConfig>
   )
@@ -260,7 +266,7 @@ function Panel({ title, onClose, children }) {
 const SLIDE_TIME = 12000 // le temps de lire un volet
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function Hero({ raised }) {
+function Hero({ raised, done }) {
   // Sur téléphone, les deux moitiés sont des volets à faire glisser
   const slides = useRef(null)
   const [slide, setSlide] = useState(0)
@@ -288,6 +294,12 @@ function Hero({ raised }) {
 
   return (
     <section className="hero-wrapper">
+      <div className="call">
+        <p>{done
+          ? 'Le ciel des courses de Dom est rallumé. Merci à toutes et à tous.'
+          : 'En mai, montez sur une hauteur, près de chez vous ou à Saint-André, et allumez une lumière pour Dom.'}</p>
+        <a href="#defi" onClick={toChallenge}>Voir le défi ↓</a>
+      </div>
       <div className="hero-tabs">
         {['La cause', 'Dom'].map((t, i) => (
           <button key={t} type="button" aria-pressed={slide === i} onClick={() => { stop(); show(i) }}>{t}</button>
@@ -306,7 +318,7 @@ function Hero({ raised }) {
                 ? <p><strong>{nf(OBJECTIF_DONS)} €</strong> à réunir en mai 2027</p>
                 : <><p><strong>{nf(raised)} €</strong> récoltés sur {nf(OBJECTIF_DONS)} €</p><Gauge value={raised / OBJECTIF_DONS} /></>}
             </div>
-            <button type="button" className="cause__donate" onClick={noDonationYet}>Faire un don →</button>
+            <button type="button" className="btn btn--navy" onClick={noDonationYet}>Faire un don →</button>
             <p className="cause__tax">Un don de <strong>100 €</strong> vous revient à <strong>34 €</strong> après impôt.</p>
             <p><a href={ASSOCIATION_URL}>Découvrir l'association et la maladie</a></p>
             <div className="impact">
@@ -329,13 +341,13 @@ function Hero({ raised }) {
               avant qu'il puisse la courir.
             </p>
             <p className="hero__intro">
-              En mai, nous montons sur un point haut pour lui, et nous rallumons ensemble le ciel de ses courses.
+              L'un de ses points de repère, quand il courait, était le Signal de Saint-André (934&nbsp;m),
+              l'un des plus hauts points des monts du Lyonnais.
             </p>
             <p className="hero__contribute">
               Vous avez des photos ou des anecdotes à partager ?{' '}
               <a href="mailto:marine@surlestracesdedom.fr">Contactez la famille Chaput</a>, on les ajoutera avec plaisir.
             </p>
-            <a className="see-challenge" href="#defi" onClick={toChallenge}>Voir le défi ↓</a>
           </div>
           <div className="hero__portrait-frame">
             <img src="/dom_chaput.jpeg" alt={photoAlt('/dom_chaput.jpeg', 'Dominique Chaput')} className="hero__portrait" />

@@ -2,16 +2,17 @@ import { useState } from 'react'
 import Dialog from '../components/Dialog'
 import { preparePhoto } from '../lib/photo'
 import { DOM_STARS, H, HILLS, SPARK, STAR, W, describePlace, nearestFree, randomFree } from './sky'
+import { GOAL, SIGNALS_PER_STAR } from './config'
 import '../styles/AddKmModal.css'
 
 const CHOICES = [
   { value: 'or', titre: 'Le Signal de Saint-André', texte: "J'ai trouvé la boîte et son code." },
   { value: 'bleu', titre: 'Mon Signal, ailleurs', texte: 'Une colline, un col, un phare, une tour…' },
-  { value: 'km', titre: 'Pas de sommet cette fois', texte: "J'ajoute seulement mes kilomètres." },
+  { value: 'mot', titre: 'Je ne peux pas monter', texte: "J'allume une lumière avec un mot, ou quelques kilomètres." },
 ]
 
-export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
-  const [type, setType] = useState('or')
+export default function SignalForm({ signals, litCount, dedications, onClose, onAdd, onDonate }) {
+  const [type, setType] = useState(null)
   const [gift, setGift] = useState(false)
   const [place, setPlace] = useState(() => randomFree(dedications))
   const [photo, setPhoto] = useState(null)
@@ -38,16 +39,20 @@ export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
     const km = parseFloat(f.km) || 0
-    const dedicated = gift && type !== 'km'
+    const dedicated = gift
     const fail = (id, text) => { setError({ id, text }); document.getElementById(id)?.focus() }
+    if (!type) {
+      setError({ id: 'sf-type', text: 'Choisissez une des trois réponses.' })
+      return document.querySelector('.signal-choice input')?.focus()
+    }
     if (type === 'or' && !f.code.trim()) return fail('sf-code', 'Entrez le code écrit sur la boîte.')
     if (type === 'bleu' && !f.lieu.trim()) return fail('sf-lieu', 'Donnez le nom de votre Signal, par exemple « Mont Verdun ».')
     if (dedicated && !f.dedie.trim()) return fail('sf-dedie', 'Entrez le prénom de la personne.')
-    if (type === 'km' && km <= 0) return fail('sf-km', 'Entrez une distance en km supérieure à 0, par exemple 10.')
+    if (type === 'mot' && !f.message.trim() && km <= 0) return fail('sf-message', 'Écrivez un petit mot, ou ajoutez une distance.')
     const entry = {
       id: `apercu-${Date.now()}`,
       prenom: f.prenom.trim() || 'Anonyme',
-      type: type === 'km' ? null : type,
+      type,
       lieu: type === 'or' ? 'Signal de Saint-André' : type === 'bleu' ? f.lieu.trim() : null,
       km,
       denivele: parseFloat(f.denivele) || 0,
@@ -61,6 +66,7 @@ export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
   }
 
   const invalid = (id) => (error?.id === id ? { 'aria-invalid': true, 'aria-describedby': 'sf-error' } : {})
+  const errorAt = (id) => error?.id === id && <p id="sf-error" className="addkm-error" role="alert">{error.text}</p>
 
   return (
     <Dialog labelledBy="sf-title" onClose={onClose}>
@@ -69,60 +75,64 @@ export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
           <button type="button" className="addkm-close" onClick={onClose} aria-label="Fermer">×</button>
           {done ? (
             <div className="signal-done">
-              <SignalStar type={done.dedie ? 'dedie' : done.type} big />
+              <SignalStar type={done.dedie ? 'dedie' : 'or'} big />
               <h2 id="sf-title" tabIndex={-1} ref={(el) => el?.focus()}>
-                {done.dedie ? `L'étoile de ${done.dedie} est allumée` : done.type ? 'Votre Signal est allumé' : 'Vos kilomètres sont ajoutés'}
+                {done.dedie ? `L'étoile de ${done.dedie} est allumée` : 'Votre lumière est allumée'}
               </h2>
-              <p>Merci {done.prenom === 'Anonyme' ? 'à vous' : done.prenom}. {done.dedie ? 'Elle a sa place dans le ciel, à côté de celles de Dom.' : done.type ? 'Une lumière de plus brille sur les collines.' : 'Ils comptent dans le chemin commun.'}</p>
+              <p>Merci {done.prenom === 'Anonyme' ? 'à vous' : done.prenom}. {done.dedie ? 'Elle a sa place dans le ciel. ' : ''}{domStar(signals)}</p>
+              <div className="signal-done__give">
+                <p><strong>Donnez-lui encore plus de force</strong></p>
+                <p>Le Signal est à 934 m. À 5 centimes par mètre, cela fait <strong>46,70 €</strong> pour la recherche, soit 15,88 € après impôt. Vous choisissez le montant.</p>
+                <button type="button" className="btn btn--navy" onClick={onDonate}>Faire un don →</button>
+              </div>
+              <button type="button" className="signal-done__sky" onClick={onClose}>Voir le ciel</button>
               <p className="signal-done__note">Aperçu : rien n'a été enregistré.</p>
-              <button type="button" className="btn btn--gold" onClick={onClose}>Voir le ciel</button>
             </div>
           ) : (
             <>
               <div className="addkm-header">
                 <h2 id="sf-title" className="addkm-header__title" tabIndex={-1} data-dialog-focus>Allumer mon Signal</h2>
-                <p className="addkm-header__sub">Participer est gratuit. Le don reste libre.</p>
+                <p className="addkm-header__sub">À remplir après votre montée, ou pour participer de chez vous.</p>
               </div>
               <form className="addkm-form" onSubmit={submit} noValidate>
                 <fieldset className="signal-choice">
                   <legend className="addkm-label">Où êtes-vous monté ?</legend>
+                  {errorAt('sf-type')}
                   {CHOICES.map((c) => (
                     <label key={c.value} className={`signal-choice__item${type === c.value ? ' is-on' : ''}`}>
-                      <input type="radio" name="type" value={c.value} checked={type === c.value} onChange={() => { setType(c.value); setError(null) }} />
-                      <SignalStar type={c.value === 'km' ? null : c.value} />
+                      <input type="radio" name="type" value={c.value} checked={type === c.value} onChange={() => { setType(c.value); setError(null) }} {...invalid('sf-type')} />
                       <span><strong>{c.titre}</strong><span>{c.texte}</span></span>
                     </label>
                   ))}
                 </fieldset>
 
-                {type === 'or' && <Field id="sf-code" name="code" label="Le code de la boîte" need {...invalid('sf-code')} autoComplete="off" />}
-                {type === 'bleu' && <Field id="sf-lieu" name="lieu" label="Le nom de votre Signal" need {...invalid('sf-lieu')} maxLength={60} />}
+                {type === 'or' && <Field error={errorAt('sf-code')} id="sf-code" name="code" label="Le code de la boîte" need {...invalid('sf-code')} autoComplete="off" />}
+                {type === 'bleu' && <Field error={errorAt('sf-lieu')} id="sf-lieu" name="lieu" label="Le nom de votre Signal" need {...invalid('sf-lieu')} maxLength={60} />}
 
-                {type !== 'km' && (
                   <div className="gift">
                     <label className="gift__check">
                       <input type="checkbox" checked={gift} onChange={(e) => { setGift(e.target.checked); setError(null) }} />
                       <SignalStar type="dedie" />
-                      <span><strong>Je dédie ce Signal à quelqu'un</strong><span>Une étoile à son nom, à la place de votre choix.</span></span>
+                      <span><strong>Je dédie ce Signal à quelqu'un</strong><span>Une étoile rose à son nom, à la place de votre choix.</span></span>
                     </label>
                     {gift && (
                       <>
-                        <Field id="sf-dedie" name="dedie" label="Son prénom" need {...invalid('sf-dedie')} maxLength={30} />
+                        <Field error={errorAt('sf-dedie')} id="sf-dedie" name="dedie" label="Son prénom" need {...invalid('sf-dedie')} maxLength={30} />
                         <p className="addkm-privacy">Écrivez seulement son prénom, et demandez-lui son accord si vous le pouvez.</p>
                         <SkyPicker place={place} litCount={litCount} dedications={dedications} onPlace={setPlace} />
                       </>
                     )}
                   </div>
-                )}
 
                 <div className="addkm-km-row">
-                  <Field id="sf-km" name="km" label="Distance en km" need={type === 'km'} type="number" min="0" step="0.1" {...invalid('sf-km')} />
+                  <Field id="sf-km" name="km" label="Distance en km" type="number" min="0" step="0.1" />
                   <Field id="sf-denivele" name="denivele" label="Dénivelé en mètres" type="number" min="0" step="10" />
                 </div>
                 <Field id="sf-prenom" name="prenom" label="Prénom" autoComplete="given-name" maxLength={30} />
                 <div className="addkm-field">
-                  <label className="addkm-label" htmlFor="sf-message">{gift && type !== 'km' ? 'Votre texte pour cette personne' : 'Un mot pour Dominique'} <span className="addkm-optional">optionnel</span></label>
-                  <textarea id="sf-message" name="message" className="addkm-input addkm-textarea" rows={gift ? 5 : 3} maxLength={gift ? 800 : 280} />
+                  <label className="addkm-label" htmlFor="sf-message">{gift ? 'Votre texte pour cette personne' : 'Un mot pour Dominique'} <span className="addkm-optional">optionnel</span></label>
+                  <textarea id="sf-message" name="message" className="addkm-input addkm-textarea" rows={gift ? 5 : 3} maxLength={gift ? 800 : 280} {...invalid('sf-message')} />
+                  {errorAt('sf-message')}
                 </div>
                 <div className="addkm-field">
                   {photo ? (
@@ -138,13 +148,13 @@ export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
                     <>
                       <label className="addkm-label" htmlFor="sf-photo">Une photo <span className="addkm-optional">optionnel</span></label>
                       <input id="sf-photo" type="file" accept="image/*,.heic,.heif" onChange={choosePhoto} {...invalid('sf-photo')} />
+                      {errorAt('sf-photo')}
                     </>
                   )}
                   <span role="status" className="addkm-photo-status">{preparing ? 'Préparation de la photo…' : ''}</span>
                 </div>
                 <p className="addkm-privacy">Tout ce que vous écrivez ici sera visible par tout le monde sur ce site.</p>
-                {error && <p id="sf-error" className="addkm-error" role="alert">{error.text}</p>}
-                <button type="submit" className="btn btn--gold" disabled={preparing}>{preparing ? 'Préparation de la photo…' : type === 'km' ? 'Ajouter mes kilomètres' : 'Allumer mon Signal'}</button>
+                <button type="submit" className="btn btn--gold" disabled={preparing}>{preparing ? 'Préparation de la photo…' : 'Allumer mon Signal'}</button>
               </form>
             </>
           )}
@@ -154,11 +164,20 @@ export default function SignalForm({ litCount, dedications, onClose, onAdd }) {
   )
 }
 
-function Field({ id, label, need, ...props }) {
+/** Ce que cette lumière apporte aux étoiles de Dom. */
+function domStar(signals) {
+  if (signals >= GOAL) return 'Toutes les étoiles de Dom sont rallumées.'
+  const missing = SIGNALS_PER_STAR - (signals % SIGNALS_PER_STAR)
+  if (missing === SIGNALS_PER_STAR) return "Grâce à elle, une étoile de Dom vient de se rallumer."
+  return `Encore ${missing} ${missing > 1 ? 'lumières' : 'lumière'}, et une nouvelle étoile de Dom se rallume.`
+}
+
+function Field({ id, label, need, error, ...props }) {
   return (
     <div className="addkm-field">
       <label className="addkm-label" htmlFor={id}>{label} <span className="addkm-optional">{need ? 'obligatoire' : 'optionnel'}</span></label>
       <input id={id} className="addkm-input" type="text" required={need} {...props} />
+      {error}
     </div>
   )
 }

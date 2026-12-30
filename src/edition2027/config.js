@@ -54,3 +54,25 @@ export const OBJECTIF_DONS = 5000
 
 // Annonce de l'association, 27 juin 2026 : 400 000 € pour 16 projets, dont PrimMed (Centre Léon Bérard, Lyon)
 export const PROJETS_2026_URL = 'https://desetoilesdanslamer-vaincreleglioblastome.fr/evenement/2026-400-000eur-reverses-a-des-projets-innovants'
+
+// Signaux inventés : cinq à la suite rallument une course
+const LIEUX = ['Mont Verdun', 'Crêt de la Perdrix', 'Colline de Fourvière', 'Un phare en Bretagne', 'Mont Ventoux', 'La tour du village']
+export const SIGNAUX = Array.from({ length: GOAL }, (_, i) => {
+  const r = rnd(i + 900)
+  if (r < 0.55) return { type: 'or' }
+  if (r < 0.88) return { type: 'bleu', lieu: LIEUX[Math.floor(rnd(i + 1900) * LIEUX.length)] }
+  return { type: 'mot' }
+})
+
+/** Phrase qui raconte comment une étoile de Dom a été rallumée. */
+export function litBy(list) {
+  const n = (type) => list.filter((s) => s.type === type).length
+  const places = [...new Set(list.filter((s) => s.type === 'bleu').map((s) => s.lieu))]
+  const climbs = (k) => `${k} ${k > 1 ? 'montées' : 'montée'}`
+  const parts = [
+    n('or') > 0 && `${climbs(n('or'))} au Signal de Saint-André`,
+    n('bleu') > 0 && `${climbs(n('bleu'))} ailleurs (${places.join(', ')})`,
+    n('mot') > 0 && `${n('mot')} ${n('mot') > 1 ? 'lumières allumées' : 'lumière allumée'} de chez soi`,
+  ].filter(Boolean)
+  return `Rallumée grâce à ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)}` : parts[0]}.`
+}

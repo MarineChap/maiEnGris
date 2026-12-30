@@ -14,7 +14,7 @@ export default function NightSky({ litCount, signals, dedications, onSelect, onS
     ...DOM_STARS.map((s) => ({ ...s, id: s.race.id, lit: s.rank < litCount })),
     ...dedications.map((d) => ({ ...d, s: 0.95, lit: true })),
   ], [litCount, dedications])
-  const lights = useMemo(() => Array.from({ length: signals + dedications.length }, (_, i) => signalLight(i)), [signals, dedications.length])
+  const lights = useMemo(() => Array.from({ length: signals }, (_, i) => signalLight(i)), [signals])
 
   const [currentId, setCurrentId] = useState(DOM_STARS[0].race.id)
   const [shownId, setShownId] = useState(null)
@@ -89,8 +89,8 @@ export default function NightSky({ litCount, signals, dedications, onSelect, onS
           {HOMES.map((h, i) => <circle key={i} cx={h.x.toFixed(1)} cy={h.y.toFixed(1)} r="0.9" fill="#ffd9a0" opacity="0.55" />)}
           {lights.map((l, i) => (
             <g key={i} className="sky__signal" transform={`translate(${l.x.toFixed(1)},${l.y.toFixed(1)})`}>
-              <circle r="5" fill={l.gold ? '#FFD700' : '#A0DDF3'} opacity="0.2" />
-              <circle r="1.7" fill={l.gold ? '#FFE680' : '#D6F0FB'} />
+              <circle r="5" fill="#FFD700" opacity="0.2" />
+              <circle r="1.7" fill="#FFE680" />
             </g>
           ))}
           {VILLAGES.filter((v) => NAMED.includes(v.nom)).map((v) => (
@@ -140,6 +140,10 @@ export default function NightSky({ litCount, signals, dedications, onSelect, onS
     </div>
       <button type="button" className="sky__slide sky__slide--left" onClick={() => slide(-1)} aria-label="Voir le ciel à gauche">‹</button>
       <button type="button" className="sky__slide sky__slide--right" onClick={() => slide(1)} aria-label="Voir le ciel à droite">›</button>
+      <ul className="sky__legend" role="list">
+        <li><svg viewBox="-11 -11 22 22" aria-hidden="true"><path d={STAR} fill="#FFD700" /></svg>Une course de Dom</li>
+        <li><svg viewBox="-11 -11 22 22" aria-hidden="true"><path d={SPARK} fill="#FF9EC4" /></svg>Une étoile dédiée</li>
+      </ul>
       <p id="sky-help" className={keyboard ? 'sky__help is-visible' : 'sky__help'}>
         Flèches gauche et droite : changer d'étoile. Entrée : ouvrir l'étoile.
       </p>

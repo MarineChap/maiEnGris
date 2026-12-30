@@ -115,7 +115,7 @@ function Gallery({ photos, raceName }) {
   )
 }
 
-export default function MilestoneModal({ race, races, onNavigate, onClose }) {
+export default function MilestoneModal({ race, races, note, onNavigate, onClose }) {
   const currentIndex = races.findIndex((r) => r.id === race.id)
   const prevRace = currentIndex > 0 ? races[currentIndex - 1] : null
   const nextRace = currentIndex < races.length - 1 ? races[currentIndex + 1] : null
@@ -283,6 +283,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
 
         {(race.anecdote || race.url || race.photoCredit) && (
         <div className="modal-body">
+            {note && <p className="modal-note">{note}</p>}
           {race.anecdote && (
           <div className="modal-anecdote">
             <Markdown text={race.anecdote} />
