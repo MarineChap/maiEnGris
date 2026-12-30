@@ -26,7 +26,7 @@ export async function getStats() {
   }
 }
 
-/** Retourne le montant collecté sur Alvarum (appelé une seule fois au chargement) */
+/** Dernier montant enregistré : immédiat, mais peut dater */
 export async function getAlvarumAmount() {
   if (!supabase) return null
   const { data, error } = await supabase
@@ -36,6 +36,14 @@ export async function getAlvarumAmount() {
     .single()
   if (error) { console.error('[getAlvarumAmount]', error); return null }
   return data?.value ?? null
+}
+
+/** Montant du moment, lu sur Alvarum par la fonction scrape-alvarum. null si elle ne répond pas */
+export async function refreshAlvarumAmount() {
+  if (!supabase) return null
+  const { data, error } = await supabase.functions.invoke('scrape-alvarum')
+  if (error) { console.error('[refreshAlvarumAmount]', error); return null }
+  return data?.amount ?? null
 }
 
 /** Retourne toutes les contributions triées par date croissante (pour la page complète) */

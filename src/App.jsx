@@ -8,8 +8,7 @@ import AddKmModal from './components/layout/AddKmModal'
 import UpdateBanner from './components/layout/UpdateBanner'
 import AllKmsPage from './components/AllKmsPage'
 import { RACES, CURRENT_KM, FINAL_PEAK_KM, DONATION_URL } from './data/races'
-import { getAlvarumAmount, getStats, getRecentContributions } from './services/contributions'
-import { supabase } from './lib/supabase'
+import { getAlvarumAmount, refreshAlvarumAmount, getStats, getRecentContributions } from './services/contributions'
 
 const POLL_MS = 60_000
 
@@ -40,19 +39,18 @@ export default function App({ initial }) {
     return () => clearInterval(id)
   }, [fetchAll])
 
-  // Montant Alvarum : fetch unique au chargement, puis mise à jour en temps réel
+  // Montant Alvarum : le dernier connu tout de suite, puis le vrai. Relu chaque minute,
+  // et dès que la personne revient sur l'onglet, par exemple après son don
   useEffect(() => {
-    getAlvarumAmount().then(amount => { if (amount) setTotalDonations(amount) })
-    if (!supabase) return
-    const channel = supabase
-      .channel('settings-alvarum')
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'settings', filter: 'key=eq.alvarum_amount' },
-        (payload) => { if (payload.new?.value) setTotalDonations(payload.new.value) }
-      )
-      .subscribe()
-    return () => supabase.removeChannel(channel)
+    const show = (amount) => { if (amount) setTotalDonations(amount) }
+    const refresh = () => { if (!document.hidden) refreshAlvarumAmount().then(show) }
+    getAlvarumAmount().then(show).finally(refresh)
+    const id = setInterval(refresh, POLL_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [])
 
   function handleSuccess(contribution) {

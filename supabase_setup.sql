@@ -86,34 +86,4 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 REVOKE EXECUTE ON FUNCTION set_alvarum_amount(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION set_alvarum_amount(text) TO service_role;
 
--- ============================================================
--- 5. Cron — appel Edge Function scrape-alvarum toutes les heures
---    Remplacez <PROJECT_REF> et <SERVICE_ROLE_KEY> par vos valeurs
---    (Paramètres du projet Supabase > API)
--- ============================================================
-
--- Activer les extensions nécessaires (à faire une seule fois)
--- CREATE EXTENSION IF NOT EXISTS pg_cron;
--- CREATE EXTENSION IF NOT EXISTS pg_net;
-
--- Planifier le cron (toutes les heures, minute 0)
--- SELECT cron.schedule(
---   'scrape-alvarum-hourly',
---   '0 * * * *',
---   $$
---   SELECT net.http_post(
---     url     := 'https://<PROJECT_REF>.supabase.co/functions/v1/scrape-alvarum',
---     headers := jsonb_build_object(
---       'Content-Type',  'application/json',
---       'Authorization', 'Bearer <SERVICE_ROLE_KEY>'
---     ),
---     body    := '{}'::jsonb
---   );
---   $$
--- );
-
--- Pour vérifier les jobs cron planifiés :
--- SELECT * FROM cron.job;
-
--- Pour supprimer le job :
--- SELECT cron.unschedule('scrape-alvarum-hourly');
+-- Pas de tâche planifiée : le site appelle la fonction scrape-alvarum à chaque visite.
