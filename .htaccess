@@ -13,4 +13,4 @@
     RewriteRule ^(.*)$ dist/$1 [L]
 </IfModule>
 
-ErrorDocument 404 /404.html
+ErrorDocument 404 /dist/404.html
