@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { tr } from '../../lib/lang'
 
 function makeRand(seed) {
   let s = (seed ^ 0xdeadbeef) >>> 0
@@ -131,9 +132,9 @@ export default function BirthdayStars({ runnerX = 500 }) {
         animate={{ opacity: displayCount > 0 ? 0.82 : 0 }}
         transition={{ duration: 0.5 }}
       >
-        <tspan fontSize={11} fontStyle="italic">Tu aurais eu </tspan>
+        <tspan fontSize={11} fontStyle="italic">{tr('Tu aurais eu ', 'You would have turned ')}</tspan>
         <tspan fontSize={22} fontWeight="700" fontStyle="normal" dy="-5">{displayCount}</tspan>
-        <tspan fontSize={11} fontStyle="italic" dy="5"> ans aujourd'hui, Dom.</tspan>
+        <tspan fontSize={11} fontStyle="italic" dy="5">{tr(" ans aujourd'hui, Dom.", ' today, Dom.')}</tspan>
       </motion.text>
     </g>
   )

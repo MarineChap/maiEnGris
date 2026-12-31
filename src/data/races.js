@@ -1,4 +1,6 @@
 import racesData from "./races.json"
+import { ANECDOTES_EN } from "./anecdotes.en"
+import { EN, tr } from "../lib/lang"
 
 const rawRaces = Object.values(racesData)
   .sort((a, b) => a.date.localeCompare(b.date))
@@ -16,7 +18,7 @@ export const RACES = rawRaces.map((r, i) => {
     cumulativeKm: cumul,
     url: r.url || null,
     isDream: r.isDream ?? false,
-    anecdote: r.anecdote,
+    anecdote: (EN && ANECDOTES_EN[r.date]) || r.anecdote,
     photos: r.photos ?? [],
     polyline: r.polyline ?? null,
     photoCredit: r.photoCredit ?? null,
@@ -26,7 +28,7 @@ export const RACES = rawRaces.map((r, i) => {
       gpxPath:          r.gpxPath,
       tracePartial:     r.tracePartial,
       distanceKm:       r.distanceKm,
-      duration:         r.duration,
+      duration:         tr(r.duration, r.duration?.replace('jours', 'days')),
       durationSec:      r.durationSec,
       elevGain_m:       r.elevGain_m,
       avgHeartRate:     r.avgHeartRate,

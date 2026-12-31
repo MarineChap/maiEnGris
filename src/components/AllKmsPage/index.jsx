@@ -4,19 +4,8 @@ import { X } from 'lucide-react'
 import Dialog from '../Dialog'
 import { getAllContributions } from '../../services/contributions'
 import '../../styles/AllKmsPage.css'
-
-function relativeTime(dateStr) {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const min = Math.floor(diff / 60_000)
-  const h = Math.floor(diff / 3_600_000)
-  const d = Math.floor(diff / 86_400_000)
-  if (min < 1) return "à l'instant"
-  if (min < 60) return `il y a ${min}min`
-  if (h < 24) return `il y a ${h}h`
-  if (d === 1) return 'hier'
-  if (d < 7) return `il y a ${d}j`
-  return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-}
+import { relativeTime } from '../../lib/format'
+import { ANONYMOUS, LOCALE, tr } from '../../lib/lang'
 
 function buildTimeline(contributions, races) {
   const items = []
@@ -70,14 +59,14 @@ export default function AllKmsPage({ races, onClose }) {
       >
         <div className="akp-header">
           <div>
-            <h2 id="akp-title" className="akp-header__title" tabIndex={-1} data-dialog-focus>Tous les messages</h2>
+            <h2 id="akp-title" className="akp-header__title" tabIndex={-1} data-dialog-focus>{tr('Tous les messages', 'All messages')}</h2>
             {!loading && (
               <p className="akp-header__sub" role="status">
-                {contributions.length} participant{contributions.length !== 1 ? 's' : ''} · {totalKm.toLocaleString('fr-FR')} km collectifs
+                {contributions.length} participant{contributions.length !== 1 ? 's' : ''} · {totalKm.toLocaleString(LOCALE)} {tr('km collectifs', 'km together')}
               </p>
             )}
           </div>
-          <button type="button" className="akp-close" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="akp-close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
             <X size={20} />
           </button>
         </div>
@@ -86,13 +75,13 @@ export default function AllKmsPage({ races, onClose }) {
           {loading ? (
             <div className="akp-loading" role="status">
               <div className="akp-spinner" />
-              <p>Chargement des messages…</p>
+              <p>{tr('Chargement des messages…', 'Loading messages…')}</p>
             </div>
           ) : contributions.length === 0 ? (
-            <p className="akp-empty">Aucun message pour l'instant. Soyez le premier à ajouter vos km !</p>
+            <p className="akp-empty">{tr("Aucun message pour l'instant. Soyez le premier à ajouter vos km !", 'No messages yet. Be the first to add your km!')}</p>
           ) : (
             <div className="akp-timeline">
-              <p className="akp-end"><span aria-hidden="true">🏁</span> Continuez à courir !</p>
+              <p className="akp-end"><span aria-hidden="true">🏁</span> {tr('Continuez à courir !', 'Keep running!')}</p>
               <ul role="list">
 
               {timeline.map((item) => {
@@ -110,17 +99,17 @@ export default function AllKmsPage({ races, onClose }) {
                       <span className="akp-entry__dot" />
                       <div className="akp-entry__body">
                         <div className="akp-entry__row">
-                          <span className="akp-entry__name">{c.prenom || 'Anonyme'}</span>
+                          <span className="akp-entry__name">{c.prenom || ANONYMOUS}</span>
                           <span className="akp-entry__stats">
                             <span className="akp-entry__km">+{c.km}&thinsp;km</span>
                             {!!c.denivele && (
-                              <span className="akp-entry__denivele">↑{c.denivele.toLocaleString('fr-FR')}&thinsp;m</span>
+                              <span className="akp-entry__denivele">↑{c.denivele.toLocaleString(LOCALE)}&thinsp;m</span>
                             )}
                           </span>
                           <span className="akp-entry__time">{relativeTime(c.created_at)}</span>
                         </div>
                         {c.message && (
-                          <p className="akp-entry__message">{c.message}</p>
+                          <p className="akp-entry__message" lang="fr">{c.message}</p>
                         )}
                         {!!c.photo_url && (
                           <a
@@ -132,7 +121,7 @@ export default function AllKmsPage({ races, onClose }) {
                             <img
                               className="akp-entry__photo"
                               src={c.photo_url}
-                              alt={`Agrandir la photo envoyée par ${c.prenom || 'une personne anonyme'}`}
+                              alt={tr(`Agrandir la photo envoyée par ${c.prenom || 'une personne anonyme'}`, `Enlarge the photo sent by ${c.prenom || 'an anonymous person'}`)}
                               loading="lazy"
                             />
                           </a>

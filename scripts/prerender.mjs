@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const distIndex = path.join(root, 'dist', 'index.html')
+// Une langue par lancement : node scripts/prerender.mjs fr|en. Le site lit __LANG__ dans src/lib/lang.js
+const lang = process.argv[2] === 'en' ? 'en' : 'fr'
+globalThis.__LANG__ = lang
+const distIndex = path.join(root, 'dist', lang === 'en' ? 'en/index.html' : 'index.html')
 const template = fs.readFileSync(distIndex, 'utf-8')
 
 /** Lit les totaux, pour que les robots voient les vrais chiffres et non « 0 km ». */
@@ -43,7 +46,7 @@ try {
       ? `<script>window.__INITIAL__=${JSON.stringify(initial).replace(/</g, '\\u003c')}</script>`
       : ''
     fs.writeFileSync(distIndex, template.replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>${data}`))
-    console.log('Prérendu SEO appliqué avec succès.', initial ?? '')
+    console.log('Prérendu SEO appliqué avec succès :', lang, initial ?? '')
   } else {
     console.warn('Prérendu vide — le site fonctionnera quand même sans prérendu.')
   }
@@ -53,4 +56,4 @@ try {
 
 const sitemap = path.join(root, 'dist', 'sitemap.xml')
 const today = new Date().toISOString().slice(0, 10)
-fs.writeFileSync(sitemap, fs.readFileSync(sitemap, 'utf-8').replace(/<lastmod>.*?<\/lastmod>/, `<lastmod>${today}</lastmod>`))
+fs.writeFileSync(sitemap, fs.readFileSync(sitemap, 'utf-8').replace(/<lastmod>.*?<\/lastmod>/g, `<lastmod>${today}</lastmod>`))

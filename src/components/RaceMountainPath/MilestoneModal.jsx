@@ -7,6 +7,7 @@ import { photoAlt } from '../../data/photoAlts'
 import GpxTrace from './GpxTrace'
 import TrainingSection from './TrainingSection'
 import '../../styles/MilestoneModal.css'
+import { LOCALE, tr } from '../../lib/lang'
 
 const RaceMap = lazy(() => import('./RaceMap'))
 
@@ -68,7 +69,7 @@ function LargeGpxTrace({ samples, distanceKm, partial }) {
         <path d={lineD} fill="none" stroke="var(--color-sky)" strokeWidth="0.8" opacity={partial ? 0.55 : 0.85} />
       </svg>
       <div className="modal-gpx-large__labels">
-        <span>Départ</span>
+        <span>{tr('Départ', 'Start')}</span>
         {distanceKm && <span>{distanceKm} km</span>}
       </div>
     </div>
@@ -80,7 +81,7 @@ function formatStartTime(isoStr) {
   const d = new Date(isoStr)
   const h = String(d.getUTCHours()).padStart(2, '0')
   const m = String(d.getUTCMinutes()).padStart(2, '0')
-  return `${h}h${m}`
+  return tr(`${h}h${m}`, `${h}:${m}`)
 }
 
 function Gallery({ photos, raceName }) {
@@ -100,14 +101,14 @@ function Gallery({ photos, raceName }) {
             type="button"
             className="modal-gallery__arrow"
             onClick={() => setPhotoIndex(i => (i - 1 + photos.length) % photos.length)}
-            aria-label="Photo précédente"
+            aria-label={tr('Photo précédente', 'Previous photo')}
           >‹</button>
-          <p className="modal-gallery__count" role="status">Photo {photoIndex + 1} sur {photos.length}</p>
+          <p className="modal-gallery__count" role="status">Photo {photoIndex + 1} {tr('sur', 'of')} {photos.length}</p>
           <button
             type="button"
             className="modal-gallery__arrow"
             onClick={() => setPhotoIndex(i => (i + 1) % photos.length)}
-            aria-label="Photo suivante"
+            aria-label={tr('Photo suivante', 'Next photo')}
           >›</button>
         </div>
       )}
@@ -166,7 +167,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
           className="modal-nav-btn"
           onClick={() => prevRace && onNavigate(prevRace)}
           aria-disabled={!prevRace}
-          aria-label="Course précédente"
+          aria-label={tr('Course précédente', 'Previous race')}
         >
           ‹
         </button>
@@ -184,13 +185,13 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
           {dream ? (<>
             <div className="modal-header modal-header--dream">
               <div className="modal-header__info">
-                <div className="modal-dream-badge">✦ l'objectif ultime ✦</div>
+                <div className="modal-dream-badge">✦ {tr("l'objectif ultime", 'the ultimate goal')} ✦</div>
                 <h2 id="race-title" tabIndex={-1} data-dialog-focus aria-live="polite" className="modal-header__title modal-header__title--dream">{race.name}</h2>
                 <div className="modal-dream-subtitle">
-                  {race.distance_km} km · +{race.denivele_m?.toLocaleString('fr-FR')} m D+ · Île de la Réunion
+                  {race.distance_km} km · +{race.denivele_m?.toLocaleString(LOCALE)} m {tr('D+ · Île de la Réunion', 'ascent · Réunion Island')}
                 </div>
               </div>
-              <button type="button" className="modal-close modal-close--dream" onClick={onClose} aria-label="Fermer">✕</button>
+              <button type="button" className="modal-close modal-close--dream" onClick={onClose} aria-label={tr('Fermer', 'Close')}>✕</button>
             </div>
 
             <div className="modal-dream-landscape">
@@ -201,8 +202,8 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
               </div>
               <div className="modal-dream-landscape__content">
                 <div className="modal-dream-landscape__distance">166 km</div>
-                <div className="modal-dream-landscape__detail">9 570 m D+ · Île de la Réunion · Océan Indien</div>
-                <div className="modal-dream-landscape__info">Du sud au nord · ~4 500 coureurs · 40 % de finishers</div>
+                <div className="modal-dream-landscape__detail">{tr('9 570 m D+ · Île de la Réunion · Océan Indien', '9,570 m ascent · Réunion Island · Indian Ocean')}</div>
+                <div className="modal-dream-landscape__info">{tr('Du sud au nord · ~4 500 coureurs · 40 % de finishers', 'South to north · ~4,500 runners · 40% finishers')}</div>
               </div>
             </div>
 
@@ -217,7 +218,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
                   rel="noopener noreferrer"
                   className="modal-race-link modal-race-link--dream"
                 >
-                  Site officiel de la course →
+                  {tr('Site officiel de la course →', 'Official race website →')}
                 </a>
               )}
             </div>
@@ -228,7 +229,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
               <h2 id="race-title" tabIndex={-1} data-dialog-focus aria-live="polite" className="modal-header__title">{race.name}</h2>
               {race.suunto?.tracePartial && race.suunto.distanceKm && (
                 <span className="modal-header__partial">
-                  Tracé GPS partiel · {race.suunto.distanceKm} km / {race.distance_km} km
+                  {tr('Tracé GPS partiel', 'Partial GPS track')} · {race.suunto.distanceKm} km / {race.distance_km} km
                 </span>
               )}
             </div>
@@ -237,22 +238,22 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
               <span aria-hidden="true">·</span>
               <span>{race.distance_km} km</span>
               <span aria-hidden="true">·</span>
-              {race.denivele_m != null && <span>+{race.denivele_m.toLocaleString('fr-FR')} m</span>}
+              {race.denivele_m != null && <span>+{race.denivele_m.toLocaleString(LOCALE)} m</span>}
               {race.suunto?.startTime && <>
                 <span aria-hidden="true">·</span>
-                <span>départ à {formatStartTime(race.suunto.startTime)}</span>
+                <span>{tr('départ à', 'started at')} {formatStartTime(race.suunto.startTime)}</span>
               </>}
               {race.suunto?.duration && <>
                 <span aria-hidden="true">·</span>
-                <span><span aria-hidden="true">⏱</span><span className="sr-only">durée</span> {race.suunto.tracePartial && (
+                <span><span aria-hidden="true">⏱</span><span className="sr-only">{tr('durée', 'duration')}</span> {race.suunto.tracePartial && (
                   <span
                     className="gpx-partial-marker"
-                    >plus de </span>
+                    >{tr('plus de ', 'more than ')}</span>
                 )}{race.suunto.duration}</span>
               </>}
               {race.suunto?.avgHeartRate && <>
                 <span aria-hidden="true">·</span>
-                <span><span aria-hidden="true">❤</span><span className="sr-only">fréquence cardiaque moyenne</span> {race.suunto.avgHeartRate} bpm</span>
+                <span><span aria-hidden="true">❤</span><span className="sr-only">{tr('fréquence cardiaque moyenne', 'average heart rate')}</span> {race.suunto.avgHeartRate} bpm</span>
               </>}
               {race.suunto?.elevationSamples && (
                 <GpxTrace
@@ -262,13 +263,13 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
               )}
             </div>
           </div>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Fermer">✕</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>✕</button>
         </div>
 
         {photos.length > 0 && <Gallery photos={photos} raceName={race.name} />}
         {photos.length === 0 && race.polyline ? (
           <div className="modal-race-map-wrap">
-            <p className="sr-only">Carte du tracé GPS : {race.name}, {race.distance_km} km.</p>
+            <p className="sr-only">{tr('Carte du tracé GPS :', 'Map of the GPS track:')} {race.name}, {race.distance_km} km.</p>
             <Suspense fallback={<div className="modal-race-map-wrap" />}>
               <RaceMap polyline={race.polyline} />
             </Suspense>
@@ -295,12 +296,12 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
               rel="noopener noreferrer"
               className="modal-race-link"
             >
-              Site officiel de la course →
+              {tr('Site officiel de la course →', 'Official race website →')}
             </a>
           )}
           {race.photoCredit && (
             <p className="modal-photo-credit">
-              Nous n'avions pas de photo de cette édition — photo trouvée sur internet ·{' '}
+              {tr("Nous n'avions pas de photo de cette édition — photo trouvée sur internet ·", 'We had no photo of this edition — photo found online ·')}{' '}
               <a
                 href={race.photoCreditUrl ?? `https://${race.photoCredit}`}
                 target="_blank"
@@ -322,7 +323,7 @@ export default function MilestoneModal({ race, races, onNavigate, onClose }) {
           className="modal-nav-btn"
           onClick={() => nextRace && onNavigate(nextRace)}
           aria-disabled={!nextRace}
-          aria-label="Course suivante"
+          aria-label={tr('Course suivante', 'Next race')}
         >
           ›
         </button>

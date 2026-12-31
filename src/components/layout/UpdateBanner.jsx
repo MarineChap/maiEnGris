@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import '../../styles/UpdateBanner.css'
+import { tr } from '../../lib/lang'
 
 const CURRENT_VERSION = 'v3'
 
@@ -23,7 +24,7 @@ export default function UpdateBanner() {
     <AnimatePresence>
       {visible && (
         <motion.aside
-          aria-label="Nouveauté"
+          aria-label={tr('Nouveauté', 'New')}
           className="update-banner"
           initial={{ opacity: 0, y: -32 }}
           animate={{ opacity: 1, y: 0 }}
@@ -32,12 +33,15 @@ export default function UpdateBanner() {
         >
           <span className="update-banner__icon" aria-hidden="true">🗺️</span>
           <p className="update-banner__text">
-            <strong>Nouveauté —</strong> Les sorties d'entraînement de Dom sont maintenant visibles dans chaque étape, depuis 2015&nbsp;!
+            {tr(
+              <><strong>Nouveauté —</strong> Les sorties d'entraînement de Dom sont maintenant visibles dans chaque étape, depuis 2015&nbsp;!</>,
+              <><strong>New —</strong> Dom's training runs, going back to 2015, can now be seen in each stage!</>,
+            )}
           </p>
           <button
             className="update-banner__close"
             onClick={dismiss}
-            aria-label="Fermer"
+            aria-label={tr('Fermer', 'Close')}
           >
             ×
           </button>

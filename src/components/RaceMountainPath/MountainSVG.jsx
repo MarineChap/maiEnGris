@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useLayoutEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import MilestoneMarker from './MilestoneMarker'
 import BirthdayStars from './BirthdayStars'
+import { LOCALE, tr } from '../../lib/lang'
 
 // The mountain path — ascends from bottom-left to the summit (top-right)
 const MOUNTAIN_PATH_D =
@@ -182,7 +183,7 @@ export default function MountainSVG({
         xmlns="http://www.w3.org/2000/svg"
         className="mountain-svg"
         role="toolbar"
-        aria-label="Le parcours de Dominique : une étoile par course"
+        aria-label={tr('Le parcours de Dominique : une étoile par course', "Dominique's route: one star per race")}
         aria-describedby="star-help"
         onMouseOver={(e) => { if (labelsOff && !e.target.closest('.milestone-g')) setLabelsOff(false) }}
         onClickCapture={handleSVGClick}
@@ -279,7 +280,7 @@ export default function MountainSVG({
             animate={{ scale: [1, 1.15, 1] }}
             transition={{ duration: 1.2, repeat: 2, ease: 'easeInOut' }} />
           {nextRace && (() => {
-            const remaining = (nextRace.cumulativeKm - currentKm).toLocaleString('fr-FR')
+            const remaining = (nextRace.cumulativeKm - currentKm).toLocaleString(LOCALE)
             const anchor = runnerPos.x < 120 ? 'start' : runnerPos.x > 880 ? 'end' : 'middle'
             const above = runnerPos.y > 100
             return (
@@ -295,7 +296,7 @@ export default function MountainSVG({
                   fill="var(--color-navy)" fontSize={9} fontWeight="800"
                   fontFamily={FONT}
                   style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Plus que {remaining} km !
+                  {tr(`Plus que ${remaining} km !`, `Only ${remaining} km to go!`)}
                 </text>
               </g>
             )
@@ -330,7 +331,7 @@ export default function MountainSVG({
                 tabIndex: race.id === currentId ? 0 : -1,
                 'data-race': race.id,
                 'aria-label': race.isDream
-                  ? `${race.name}, le rêve de Dom, ${race.distance_km} km`
+                  ? `${race.name}, ${tr('le rêve de Dom', "Dom's dream")}, ${race.distance_km} km`
                   : `${race.name}, ${race.date.slice(0, 4)}, ${race.distance_km} km`,
                 onKeyDown: (e) => handleStarKey(e, race),
                 onFocus: (e) => {
@@ -428,7 +429,7 @@ export default function MountainSVG({
         </g>
       </svg>
       <p id="star-help" className={`star-help${focusedId ? ' is-visible' : ''}`}>
-        Flèches gauche et droite : changer d'étoile. Entrée : ouvrir la course.
+        {tr("Flèches gauche et droite : changer d'étoile. Entrée : ouvrir la course.", 'Left and right arrows: change star. Enter: open the race.')}
       </p>
     </div>
   )

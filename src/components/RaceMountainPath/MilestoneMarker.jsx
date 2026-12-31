@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { LOCALE, tr } from '../../lib/lang'
 
 function computeStarPoints(outerR, innerR, numPoints) {
   return Array.from({ length: numPoints * 2 }, (_, i) => {
@@ -132,7 +133,7 @@ export default function MilestoneMarker({
             <text y={line2 ? -44 : -36} textAnchor={textAnchor}
               fill="#B8860B" fontSize={8} fontStyle="italic"
               fontFamily="var(--font-primary)">
-              — le rêve de Dom —
+              {tr('— le rêve de Dom —', "— Dom's dream —")}
             </text>
 
             {/* Race name — above the dot */}
@@ -166,7 +167,7 @@ export default function MilestoneMarker({
                 fill="var(--color-navy)" fontSize={9} fontWeight="800"
                 fontFamily="var(--font-primary)"
                 style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Plus que {(race.cumulativeKm - currentKm).toLocaleString('fr-FR')} km !
+                {tr('Plus que', 'Only')} {(race.cumulativeKm - currentKm).toLocaleString(LOCALE)} {tr('km !', 'km to go!')}
               </text>
             )}
           </g>

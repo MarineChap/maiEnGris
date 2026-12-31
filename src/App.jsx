@@ -10,6 +10,7 @@ import AllKmsPage from './components/AllKmsPage'
 import { RACES, CURRENT_KM, FINAL_PEAK_KM, DONATION_URL } from './data/races'
 import { getAlvarumAmount, getStats, getRecentContributions } from './services/contributions'
 import { supabase } from './lib/supabase'
+import { tr } from './lib/lang'
 
 const POLL_MS = 60_000
 
@@ -70,7 +71,7 @@ export default function App({ initial }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#contenu">Aller au contenu</a>
+      <a className="skip-link" href="#contenu">{tr('Aller au contenu', 'Skip to content')}</a>
       <SiteHeader />
       <UpdateBanner />
       <main id="contenu" tabIndex={-1}>

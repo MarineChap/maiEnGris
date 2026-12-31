@@ -14,6 +14,7 @@ The website tracks participants' runs, displays a live collective progression on
 
 - **React** + Vite
 - **Supabase** — database and real-time updates
+- **French and English** — same components, `/` and `/en/`; both texts sit side by side in `tr(fr, en)` (`src/lib/lang.js`), race stories in `src/data/anecdotes.en.js`
 - **GPX traces** — participant run routes rendered on an interactive map
 
 ## Running locally

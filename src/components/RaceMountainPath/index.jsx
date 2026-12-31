@@ -7,6 +7,7 @@ import ConfettiEffect from './ConfettiEffect'
 import RecentWalks from './RecentWalks'
 import RaceList from './RaceList'
 import '../../styles/RaceMountainPath.css'
+import { tr } from '../../lib/lang'
 
 export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contributions, contributionsCount, finalPeakKm, totalDonations, onDonate, onAddKm, onSeeAll }) {
   const [selectedRace, setSelectedRace] = useState(null)
@@ -49,7 +50,7 @@ export default function RaceMountainPath({ races, currentKm: baseKm, dbKm, contr
         onAddKm={onAddKm}
       />
 
-      <h2 className="sr-only">Le parcours</h2>
+      <h2 className="sr-only">{tr('Le parcours', 'The route')}</h2>
       <div className="rmp-svg-wrapper">
         <MountainSVG
           races={races}

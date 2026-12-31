@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { MapContainer, TileLayer, ZoomControl, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { tr } from '../../lib/lang'
 
 function FitBounds({ polyline }) {
   const map = useMap()
@@ -32,7 +33,7 @@ export default function RaceMap({ polyline }) {
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       />
-      <ZoomControl position="topleft" zoomInTitle="Agrandir la carte" zoomOutTitle="Réduire la carte" />
+      <ZoomControl position="topleft" zoomInTitle={tr('Agrandir la carte', 'Zoom in')} zoomOutTitle={tr('Réduire la carte', 'Zoom out')} />
       <Polyline
         positions={polyline}
         pathOptions={{ color: '#1D2B52', weight: 3, opacity: 0.85 }}

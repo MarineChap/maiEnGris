@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import '../../styles/StatsHeader.css'
+import { euros, LOCALE, tr } from '../../lib/lang'
 
 function parseDonationAmount(str) {
   if (!str) return null
@@ -65,25 +66,25 @@ export default function StatsHeader({ currentKm, finalPeakKm, totalDonations, on
 
         <div className="stats-block stats-block--left">
           <a className="stats-action__btn stats-action__btn--donate" href={onDonate} target="_blank" rel="noopener noreferrer">
-            Faire un don →
+            {tr('Faire un don →', 'Donate →')}
           </a>
           <button type="button" className="stats-action__btn stats-action__btn--km" onClick={handleAddKm}>
-            Ajouter mes km →
+            {tr('Ajouter mes km →', 'Add my km →')}
           </button>
         </div>
 
         <div className="stats-block stats-block--center">
-          <span className="stats-km__label">Versés à la recherche</span>
-          <span className="stats-km__value">{donationAmount != null ? Math.round(donationAmount).toLocaleString('fr-FR') : '—'} / {finalPeakKm.toLocaleString('fr-FR')} €</span>
+          <span className="stats-km__label">{tr('Versés à la recherche', 'Given to research')}</span>
+          <span className="stats-km__value">{donationAmount != null ? tr(Math.round(donationAmount).toLocaleString(LOCALE), euros(donationAmount)) : '—'} / {euros(finalPeakKm)}</span>
           <div className="stats-km__bar">
             <div className="stats-km__bar-fill" style={{ width: `${donationProgress * 100}%` }} />
           </div>
         </div>
 
         <div className="stats-block stats-block--right">
-          <span className="stats-km__label">Kilomètres parcourus</span>
+          <span className="stats-km__label">{tr('Kilomètres parcourus', 'Kilometres covered')}</span>
           <span className="stats-km__value">
-            {currentKm.toLocaleString('fr-FR')} / {finalPeakKm.toLocaleString('fr-FR')} km
+            {currentKm.toLocaleString(LOCALE)} / {finalPeakKm.toLocaleString(LOCALE)} km
           </span>
           <div className="stats-km__bar">
             <div className="stats-km__bar-fill" style={{ width: `${progress * 100}%` }} />

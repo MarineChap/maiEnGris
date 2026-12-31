@@ -1,6 +1,7 @@
 import Markdown from '../Markdown'
 import { formatDate } from '../../lib/format'
 import '../../styles/RaceList.css'
+import { LOCALE, tr } from '../../lib/lang'
 
 /** Toutes les courses en texte : accessible au clavier, et lisible par les moteurs de recherche. */
 export default function RaceList({ races, onSelect }) {
@@ -14,9 +15,9 @@ export default function RaceList({ races, onSelect }) {
   return (
     <section className="race-list" aria-labelledby="race-list-title">
       <details className="race-list__all">
-      <summary><h2 id="race-list-title" className="race-list__title">Toutes ses courses en liste</h2></summary>
+      <summary><h2 id="race-list-title" className="race-list__title">{tr('Toutes ses courses en liste', 'All his races as a list')}</h2></summary>
       <p className="race-list__intro">
-        Ouvrez une course pour lire son histoire, puis sa fiche pour voir les photos, la carte et les entraînements.
+        {tr('Ouvrez une course pour lire son histoire, puis sa fiche pour voir les photos, la carte et les entraînements.', 'Open a race to read its story, then its page to see the photos, the map and the training runs.')}
       </p>
       <div className="race-list__years">
         {years.map(({ year, races: list }) => (
@@ -32,12 +33,12 @@ export default function RaceList({ races, onSelect }) {
                     </summary>
                     <div className="race-list__body">
                       <p className="race-list__meta">
-                        {race.isDream ? 'Le rêve de Dom' : formatDate(race.date)}
-                        {race.denivele_m != null && `, ${race.denivele_m.toLocaleString('fr-FR')} m de dénivelé`}
+                        {race.isDream ? tr('Le rêve de Dom', "Dom's dream") : formatDate(race.date)}
+                        {race.denivele_m != null && `, ${race.denivele_m.toLocaleString(LOCALE)} m ${tr('de dénivelé', 'of ascent')}`}
                       </p>
                       {race.anecdote && <Markdown text={race.anecdote} />}
                       <button type="button" className="race-list__open" onClick={() => onSelect(race)}>
-                        Voir la fiche<span className="sr-only"> : {race.name} {year}</span>
+                        {tr('Voir la fiche', 'See details')}<span className="sr-only">{tr(' : ', ': ')}{race.name} {year}</span>
                       </button>
                     </div>
                   </details>
